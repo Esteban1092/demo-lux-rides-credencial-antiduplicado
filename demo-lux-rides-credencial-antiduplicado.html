@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Escáner de tablet — Rol de choferes · Lux Rides MX</title>
+<style>
+  :root{
+    --ink:#17191f; --ink-2:#23252b;
+    --paper:#f4f0e8; --paper-2:#ece5d8;
+    --card:#1d2027; --card-2:#262a33;
+    --brass:#b08a3e; --brass-soft:#c9a961; --brass-dark:#7a5c1e;
+    --muted:#5d5a50; --line:#d8d0bf;
+    --green:#14663e; --green-bg:#e2f1e7;
+    --red:#a61f18; --red-bg:#fae8e5;
+    --serif:Georgia,"Times New Roman",Times,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink-2);
+    font-family:var(--sans);font-size:18px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+  .wrap{max-width:1520px;margin:0 auto;padding:0 20px 56px}
+
+  header{border-bottom:1px solid var(--line)}
+  .brandrow{max-width:1520px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+  .monogram{
+    width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;
+    border:1.5px solid var(--brass);color:var(--ink);
+    font-family:var(--serif);font-size:17px;letter-spacing:.06em;
+  }
+  .brandname{font-family:var(--serif);font-size:19px;letter-spacing:.14em;color:var(--ink);line-height:1.2;white-space:nowrap}
+  .brandsub{font-size:12.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .mode-chip{
+    margin-left:auto;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--brass);color:var(--brass-dark);padding:7px 13px;border-radius:999px;white-space:nowrap;
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    font-size:17px;font-weight:600;padding:13px 24px;border:1.5px solid var(--ink);
+    background:var(--ink);color:var(--paper);text-decoration:none;
+  }
+  .btn-brass{background:var(--brass);border-color:var(--brass);color:#1c1710}
+  .btn-ghost{background:transparent;color:var(--ink)}
+  .btn-ghost-light{background:transparent;color:#efe9db;border-color:#6b7280}
+  .btn[disabled]{opacity:.55;cursor:wait}
+  .link-btn{background:none;border:0;color:var(--brass-dark);font-weight:600;font-size:16.5px;padding:10px 6px;text-decoration:underline;text-underline-offset:3px}
+  .msg{margin-top:14px;padding:14px 16px;font-size:17px;display:none}
+  .msg.show{display:block}
+  .msg.bad{background:var(--red-bg);color:var(--red);border:1px solid var(--red);font-weight:600}
+  .msg.ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green);font-weight:600}
+  .msg.info{background:#f7efdb;color:#5f4712;border:1px solid var(--brass)}
+
+  .server-status{margin:20px 0 0;padding:15px 18px;font-size:18.5px;font-weight:700;line-height:1.5;border:1.5px solid}
+  .server-status.ok{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+  .server-status.bad{color:var(--red);background:var(--red-bg);border-color:var(--red)}
+
+  /* ---------- Tablet horizontal: izquierda cámara, derecha perfil ---------- */
+  .scanner-panel{margin-top:20px;background:#fbf8f1;border:1px solid var(--line);overflow:hidden}
+  .scanner-card{background:var(--card);color:#efe9db;border-top:4px solid var(--brass);padding:26px}
+  .side-col{display:flex;flex-direction:column;min-width:0}
+  .scanner-kicker{font-size:13.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brass-soft)}
+  .scanner-card h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5vw,44px);color:#f7f2e4;margin:8px 0;line-height:1.15}
+  .scanner-card > p{margin:0;font-size:19.5px;color:#d8d0ba;max-width:760px}
+  .scanner-meta{margin-top:14px;font-size:18px;font-weight:800;color:var(--brass-soft)}
+  .ready-dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#4cc38a;margin-right:10px;vertical-align:2px}
+  .scan-frame{position:relative;margin-top:22px;border:1px solid #3a3f4a;background:#14161b;min-height:min(50dvh,560px);display:grid;place-items:center;overflow:hidden}
+  /* Cámara frontal: la vista previa se espeja como espejo para que el chofer
+     acomode su credencial frente a la tablet. Es solo CSS: la decodificación
+     QR trabaja sobre el fotograma crudo, sin espejar. */
+  .scan-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .scan-frame .corner{position:absolute;width:40px;height:40px;border:4px solid var(--brass-soft);z-index:2}
+  .corner.tl{top:16px;left:16px;border-right:0;border-bottom:0}
+  .corner.tr{top:16px;right:16px;border-left:0;border-bottom:0}
+  .corner.bl{bottom:16px;left:16px;border-right:0;border-top:0}
+  .corner.br{bottom:16px;right:16px;border-left:0;border-top:0}
+  .scan-line{position:absolute;left:8%;right:8%;top:18%;height:3px;background:var(--brass-soft);opacity:.85;z-index:2;animation:scanmove 2.6s ease-in-out infinite alternate}
+  @keyframes scanmove{from{top:18%}to{top:80%}}
+  .scan-waiting{text-align:center;padding:44px 24px;z-index:1}
+  .scan-waiting .big{font-family:var(--serif);font-size:29px;color:#f7f2e4}
+  .scan-waiting .small{font-size:17.5px;color:#b9b2a0;margin-top:6px}
+  .btn-camera-big{width:100%;min-height:90px;font-size:28px;margin-top:20px}
+  .wake-status{font-size:17.5px;color:#d8d0ba;margin:12px 0 0}
+  .wake-status strong{color:var(--brass-soft)}
+  .kiosk-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  .kiosk-tools .btn-ghost-light{font-size:17px;min-height:56px;padding:12px 20px}
+  .scanner-card .msg.info{background:#262a33;color:#efe9db;border-color:var(--brass)}
+  .scanner-last{margin-top:16px;font-size:18px;color:#efe9db;border:1px solid #3a3f4a;padding:13px 16px}
+
+  .manual-zone{margin-top:22px;border:1px solid #3a3f4a;padding:18px}
+  .manual-zone h2{font-family:var(--serif);font-weight:400;font-size:26px;color:#f7f2e4;margin:0 0 6px}
+  .manual-zone p{margin:0 0 14px;font-size:17.5px;color:#d8d0ba}
+  label.field-label{display:block;font-size:13.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brass-soft);margin-bottom:8px}
+  .manual-row{display:flex;gap:12px;flex-wrap:wrap}
+  .manual-row input{
+    flex:1 1 220px;min-width:0;min-height:60px;font-size:22px;letter-spacing:.08em;text-align:center;
+    font-family:var(--mono);border:1.5px solid var(--brass);background:#fff;color:var(--ink);padding:10px;
+  }
+  .manual-row .btn{min-height:60px;font-size:18px}
+
+  .absent-row{margin-top:20px;border:1px solid #3a3f4a;padding:16px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .absent-text{flex:1 1 300px;min-width:0}
+  .absent-text strong{display:block;font-size:21px;color:#f7f2e4}
+  .absent-text p{margin:4px 0 0;font-size:17.5px;color:#d8d0ba}
+  .switch{display:inline-flex;align-items:center;gap:13px;font-size:20px;font-weight:800;color:#f7f2e4;cursor:pointer;min-height:54px}
+  .switch input{
+    appearance:none;-webkit-appearance:none;width:66px;height:38px;border-radius:999px;flex:0 0 66px;
+    background:#3a3f4a;border:1.5px solid #8a8f9a;position:relative;cursor:pointer;margin:0;
+  }
+  .switch input::after{
+    content:"";position:absolute;top:3px;left:3px;width:29px;height:29px;border-radius:50%;
+    background:#efe9db;transition:left .18s ease;
+  }
+  .switch input:checked{background:var(--red);border-color:#e08a82}
+  .switch input:checked::after{left:32px}
+  .switch input:focus-visible{outline:3px solid var(--brass-soft);outline-offset:3px}
+  .absent-note{margin-top:14px;background:var(--red-bg);color:#7c1710;border:1.5px solid var(--red);padding:15px 17px;font-size:19.5px;font-weight:700;line-height:1.5}
+
+  .rol-zone{padding:24px 28px 28px}
+  .rol-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .rol-head h2{font-family:var(--serif);font-weight:400;font-size:28px;color:var(--ink);margin:0}
+  .rol-actions{margin-left:auto}
+  .rol-actions button{background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-size:16.5px;font-weight:700;padding:10px 17px;min-height:50px}
+  .lock-banner{display:flex;gap:13px;align-items:flex-start;background:#f7efdb;border:1px solid var(--brass);padding:15px 17px;margin-top:16px;font-size:18.5px;line-height:1.5;color:#33353c}
+  .lock-banner svg{width:27px;height:27px;flex:0 0 27px;color:var(--brass-dark);margin-top:2px}
+  .lock-banner strong{color:var(--ink)}
+  .avatar{
+    width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+    background:var(--card);color:var(--brass-soft);font-family:var(--serif);font-size:24px;letter-spacing:.05em;
+    border:1.5px solid var(--brass);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  ul.rol{list-style:none;margin:10px 0 0;padding:0}
+  ul.rol li{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--paper-2)}
+  ul.rol .rpos{
+    flex:0 0 62px;width:62px;height:62px;display:grid;place-items:center;
+    font-family:var(--serif);font-size:34px;color:var(--ink);
+    border:2px solid var(--brass);background:#f7efdb;
+  }
+  ul.rol li > span.rmid{flex:1;min-width:0}
+  ul.rol .rname{font-family:var(--serif);font-size:25px;color:var(--ink);line-height:1.2}
+  ul.rol .rtime{font-size:16.5px;color:var(--muted)}
+  ul.rol .rplate{font-family:var(--mono);font-weight:700;letter-spacing:.1em;color:var(--ink)}
+  .chip{flex:0 0 auto;font-size:12.5px;font-weight:800;letter-spacing:.07em;padding:5px 10px;border:1px solid}
+  .chip.ok{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+  .chip.bad{color:var(--red);background:var(--red-bg);border-color:var(--red)}
+  .chip.neutral{color:#5f4712;background:#f7efdb;border-color:var(--brass)}
+  ul.rol .chip{margin-left:auto;font-size:13px;padding:6px 12px}
+  .rol-empty{font-size:18px;color:var(--muted);border-top:1px solid var(--paper-2);padding:16px 0 2px;margin:10px 0 0}
+
+  .coordinator-panel{margin-top:18px;border:1.5px solid var(--ink);background:#fff;padding:21px}
+  .coordinator-panel h3{font-family:var(--serif);font-weight:400;font-size:27px;color:var(--ink);margin:0 0 8px}
+  .coordinator-panel > p{font-size:18.5px;line-height:1.55;color:#33353c;margin:0 0 16px}
+  .coordinator-panel label.field-label{color:var(--muted)}
+  .key-row{display:flex;gap:12px;flex-wrap:wrap}
+  .key-row input{
+    flex:1 1 170px;min-width:0;min-height:58px;font-size:26px;letter-spacing:.35em;text-align:center;
+    font-family:var(--mono);border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:10px;
+  }
+  .key-row .btn{min-height:58px;font-size:17px}
+
+  /* ---------- Bitácora ---------- */
+  .log-panel{margin-top:26px;background:#fbf8f1;border:1px solid var(--line);padding:24px}
+  .log-panel h2{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--ink);margin:0 0 6px}
+  .log-sub{font-size:16.5px;color:var(--muted);margin:0 0 14px}
+  ul.log{list-style:none;margin:0;padding:0}
+  ul.log li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--paper-2);font-size:16px}
+  ul.log time{font-family:var(--mono);font-size:14px;color:var(--muted);flex:0 0 72px;padding-top:2px}
+  ul.log .chip{margin-top:1px}
+  ul.log .what{color:#33353c}
+  .log-empty{color:var(--muted);font-size:16.5px;padding:12px 0 4px;border-top:1px solid var(--paper-2)}
+
+  /* ---------- Perfil del chofer (mitad derecha) ---------- */
+  .profile-card{background:#fff;border-bottom:1px solid var(--line);padding:26px 28px 30px;text-align:center}
+  .profile-kicker{font-size:13.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brass-dark);margin-bottom:16px}
+  .avatar-xl{
+    width:min(240px,62vw);aspect-ratio:1;margin:0 auto;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+    background:var(--card);color:var(--brass-soft);font-family:var(--serif);font-size:84px;letter-spacing:.05em;
+    border:3px solid var(--brass);
+  }
+  .avatar-xl img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar-xl.idle{border-style:dashed;color:#8a8f9a;background:#fbf8f1}
+  .profile-idle-name{font-family:var(--serif);font-size:clamp(28px,3.4vw,38px);color:var(--ink);margin:18px 0 4px;line-height:1.2}
+  .profile-idle-sub{font-size:19px;color:var(--muted);margin:0 auto;max-width:440px}
+  .result-name{font-family:var(--serif);font-size:clamp(36px,4.2vw,54px);color:var(--ink);margin:18px 0 2px;line-height:1.12;overflow-wrap:anywhere}
+  .result-folio{font-family:var(--mono);font-size:20px;color:var(--muted);letter-spacing:.06em}
+  .plate-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch;margin-top:18px}
+  .plate{
+    font-family:var(--mono);font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:.14em;color:var(--ink);
+    border:2.5px solid var(--ink);border-radius:8px;padding:8px 22px;background:#fff;line-height:1.25;
+  }
+  .plate small{display:block;font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--muted)}
+  .vehicle{
+    display:grid;place-items:center;font-size:clamp(20px,2.4vw,27px);font-weight:600;color:#33353c;
+    border:1.5px solid var(--line);padding:8px 20px;background:#fbf8f1;
+  }
+  .rol-number{margin-top:20px;border:2.5px solid var(--brass);background:#f7efdb;padding:14px 18px 18px}
+  .rol-number .rn-label{font-size:15px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-dark)}
+  .rol-number .rn-value{font-family:var(--serif);font-size:clamp(84px,10vw,140px);line-height:1.02;color:var(--ink)}
+  .status{
+    display:flex;align-items:center;justify-content:center;gap:12px;width:100%;
+    font-size:clamp(30px,4.4vw,52px);font-weight:800;letter-spacing:.05em;line-height:1.15;
+    padding:18px 20px;border:2.5px solid;text-align:center;margin-top:22px;overflow-wrap:anywhere;
+  }
+  .status svg{width:34px;height:34px;flex:0 0 auto}
+  .status.ok{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+  .status.bad{color:var(--red);background:var(--red-bg);border-color:var(--red)}
+  .status.pending{color:#5f4712;background:#f7efdb;border-color:var(--brass)}
+  .result-detail{margin:18px auto 0;font-size:20.5px;color:#3c3e45;max-width:560px}
+  .result-list-note{margin:10px auto 0;font-size:18.5px;font-weight:700;color:var(--ink)}
+  .confirm-row{margin-top:24px}
+  .btn-confirm{width:100%;min-height:88px;font-size:27px;padding:16px 34px}
+  .result-actions{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .result-actions .btn{min-height:64px;font-size:19px}
+  .return-note{margin:20px auto 0;font-size:17.5px;color:var(--muted)}
+  .return-bar{height:5px;background:var(--paper-2);max-width:420px;margin:10px auto 0}
+  .return-bar span{display:block;height:100%;background:var(--brass);width:100%}
+
+  footer{
+    margin-top:44px;border-top:1px solid var(--line);padding-top:18px;
+    display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14.5px;color:var(--muted);
+  }
+
+  /* Tablet en horizontal: mitad izquierda la cámara frontal,
+     mitad derecha el perfil del chofer y debajo el rol de hoy. */
+  @media (min-width:900px){
+    .scanner-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+    .side-col{border-left:1px solid var(--line)}
+    .scan-frame{min-height:min(52dvh,560px)}
+  }
+  @media (orientation:landscape) and (max-height:900px) and (min-width:900px){
+    .scanner-card{padding:20px 22px}
+    .scanner-card h1{font-size:32px}
+    .scanner-card > p{font-size:17.5px}
+    .scan-frame{min-height:44dvh;margin-top:16px}
+    .btn-camera-big{min-height:70px;font-size:24px;margin-top:14px}
+    .profile-card{padding:20px 24px 24px}
+    .avatar-xl{width:min(190px,40vh);font-size:66px}
+    .rol-number .rn-value{font-size:clamp(72px,16vh,120px)}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px 48px}
+    .brandrow{padding:14px 16px;gap:10px}
+    .brandsub{display:none}
+    .brandname{font-size:16px;letter-spacing:.1em}
+    .mode-chip{font-size:11px;padding:5px 9px}
+    .scanner-card{padding:22px 18px}
+    .scan-frame{min-height:40dvh}
+    .profile-card{padding:22px 18px 26px}
+    .rol-zone{padding:20px 18px 24px}
+    ul.rol li{flex-wrap:wrap}
+    ul.rol .chip{margin-left:78px}
+    ul.log li{flex-wrap:wrap}
+    ul.log time{flex-basis:auto}
+    ul.log .what{flex-basis:100%}
+    .btn-confirm{width:100%}
+    .switch{width:100%}
+    .coordinator-panel{padding:18px 16px}
+    .rol-actions{margin-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .scan-line{animation:none}
+    .switch input::after{transition:none}
+  }
+</style>
+</head>
+<body data-mode="scanner">
+
+<header>
+  <div class="brandrow">
+    <div class="monogram" aria-hidden="true">LR</div>
+    <div>
+      <div class="brandname">LUX RIDES MX</div>
+      <div class="brandsub">Transporte ejecutivo</div>
+    </div>
+    <div class="mode-chip">Escáner de tablet</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="server-status bad hide-in-result" id="server-status" aria-live="polite">Conectando con el servidor…</p>
+
+  <!-- ================= ESCÁNER DE LA TABLET ================= -->
+  <section class="scanner-panel hide-in-result" id="screen-scanner" aria-label="Escáner de tablet del rol de choferes">
+    <div class="scanner-card">
+      <div class="scanner-kicker">Tablet del coordinador · Escáner continuo · Cámara frontal</div>
+      <h1><span class="ready-dot" aria-hidden="true"></span>Listo para el siguiente chofer</h1>
+      <p>Tablet en horizontal, como escáner de tienda: a la <strong>izquierda la cámara frontal</strong> escaneando y a la <strong>derecha el perfil del chofer</strong>. El chofer pone su credencial frente a la tablet; acepta el <strong>QR dinámico</strong>, que cambia cada 20 segundos y sirve una sola vez, y el <strong>código fijo de su pase</strong>. <strong>Escanear es registrar en el rol: nada de abrir webs.</strong> Al leer el código aparece a la derecha su credencial en grande —foto, nombre, placas y su número asignado en el rol—; usted coteja la cara y toca «Confirmar identidad».</p>
+      <div class="scanner-meta">Meta: 3 a 5 segundos por chofer</div>
+      <div class="scan-frame" aria-hidden="true">
+        <video id="scan-video" playsinline muted hidden></video>
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <span class="scan-line"></span>
+        <div class="scan-waiting" id="scan-waiting">
+          <div class="big">Esperando el código del siguiente chofer</div>
+          <div class="small">Ponga la credencial frente a la tablet · QR dinámico o código fijo del pase</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-brass btn-camera-big" id="btn-camera">Activar cámara frontal</button>
+      <p class="wake-status" id="wake-status">Toque «Activar cámara frontal» una vez y dé el permiso: la cámara frontal queda siempre encendida escaneando, como escáner de tienda, y la pantalla de la tablet no se apaga mientras el escáner esté activo.</p>
+      <div class="kiosk-tools">
+        <button type="button" class="btn btn-ghost-light" id="btn-fullscreen">Pantalla completa</button>
+      </div>
+      <div class="msg" id="camera-msg" aria-live="polite"></div>
+
+      <div class="manual-zone">
+        <h2>Entrada manual de código</h2>
+        <p>Si la cámara no puede leer el código, tecléelo aquí tal como lo trae el chofer y toque «Verificar código». El servidor lo verifica igual que un escaneo.</p>
+        <form id="manual-form" autocomplete="off">
+          <label class="field-label" for="manual-input">Código del chofer</label>
+          <div class="manual-row">
+            <input id="manual-input" type="text" placeholder="EST-001" aria-label="Código del chofer" />
+            <button type="submit" class="btn btn-brass" id="btn-manual">Verificar código</button>
+          </div>
+        </form>
+        <div class="msg" id="manual-msg" aria-live="polite"></div>
+      </div>
+
+      <div class="absent-row">
+        <div class="absent-text">
+          <strong>Coordinador ausente</strong>
+          <p>Active el interruptor cuando la tablet quede sola: aunque se escanee un código, no se registra nada, porque falta quien coteje la cara y confirme la identidad.</p>
+        </div>
+        <label class="switch" for="switch-absent">
+          <input type="checkbox" id="switch-absent" role="switch" aria-checked="false" />
+          Coordinador ausente
+        </label>
+      </div>
+      <div class="absent-note" id="absent-note" hidden>Coordinador ausente: la tablet está sola, en modo escáner bloqueado. Aunque alguien escanee un código, no se registra nada, porque falta quien confirme la identidad.</div>
+      <div class="scanner-last" id="scanner-last" aria-live="polite" hidden></div>
+    </div>
+
+    <div class="side-col">
+    <!-- Mitad derecha: la credencial del chofer escaneado, en grande -->
+    <div class="profile-card" id="profile-card" aria-label="Perfil del chofer escaneado">
+      <div class="profile-kicker">Credencial del chofer</div>
+      <div id="profile-idle">
+        <div class="avatar-xl idle" aria-hidden="true">?</div>
+        <div class="profile-idle-name">Esperando el escaneo</div>
+        <p class="profile-idle-sub">Cuando el chofer ponga su código frente a la cámara, aquí aparece su credencial: foto, nombre, placas y su número asignado en el rol, en grande.</p>
+      </div>
+      <section id="screen-validate" hidden aria-label="Resultado de la verificación">
+        <div aria-live="polite">
+          <div class="result-kicker profile-kicker" id="val-kicker" hidden>Verificación</div>
+          <div class="avatar-xl" id="val-avatar" aria-hidden="true">?</div>
+          <div class="result-name" id="val-name">—</div>
+          <div class="result-folio" id="val-folio">—</div>
+          <div class="plate-row" id="val-plate-row" hidden>
+            <div class="plate" id="val-plate" hidden><small>Placas</small><span id="val-plate-text"></span></div>
+            <div class="vehicle" id="val-vehicle" hidden></div>
+          </div>
+          <div class="rol-number" id="val-rol-number" hidden>
+            <div class="rn-label">Número asignado en el rol</div>
+            <div class="rn-value" id="val-rol-value">—</div>
+          </div>
+          <div><span class="status" id="val-status"></span></div>
+          <p class="result-detail" id="val-detail"></p>
+          <p class="result-list-note" id="val-list-note"></p>
+          <div class="confirm-row">
+            <button type="button" class="btn btn-brass btn-confirm" id="btn-confirm-identity" hidden>Confirmar identidad</button>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn" id="btn-next-scan" hidden>Escanear al siguiente ahora</button>
+          </div>
+          <div>
+            <button type="button" class="link-btn" id="btn-reject-identity" hidden>La cara no coincide: rechazar este registro</button>
+          </div>
+          <p class="return-note" id="return-note" hidden>La credencial se quita sola en <strong id="return-count">6</strong> segundos y la cámara sigue escaneando…</p>
+          <div class="return-bar" id="return-bar" hidden aria-hidden="true"><span id="return-bar-fill"></span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="rol-zone">
+      <div class="rol-head">
+        <h2>Rol de hoy · servidor</h2>
+        <div class="rol-actions">
+          <button type="button" id="btn-close-turno">Cerrar turno</button>
+        </div>
+      </div>
+      <div class="lock-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span><strong>Escáner bloqueado.</strong> El rol vive en el servidor y no se puede editar desde la tablet: es el rol real y se refresca solo cada pocos segundos. Para cerrar el turno se pide la clave del coordinador y la valida el servidor.</span>
+      </div>
+      <div class="coordinator-panel" id="coordinator-panel" hidden>
+        <h3>Clave del coordinador</h3>
+        <p>Escriba la clave del coordinador para cerrar el turno. Sin la clave, el rol del servidor sigue como está.</p>
+        <form id="coordinator-form" autocomplete="off">
+          <label class="field-label" for="coordinator-key">Clave del coordinador</label>
+          <div class="key-row">
+            <input id="coordinator-key" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="····" aria-label="Clave del coordinador" />
+            <button type="submit" class="btn">Cerrar turno</button>
+            <button type="button" class="btn btn-ghost" id="btn-cancel-key">Cancelar</button>
+          </div>
+        </form>
+        <div class="msg" id="coordinator-msg" aria-live="polite"></div>
+      </div>
+      <ul class="rol" id="rol-list"></ul>
+      <p class="rol-empty" id="rol-empty">Todavía no hay choferes en el rol de hoy en el servidor. Escanee el primer código.</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- ================= BITÁCORA DEL SERVIDOR ================= -->
+  <aside class="log-panel hide-in-result" aria-label="Bitácora de intentos del servidor">
+    <h2>Bitácora de intentos · servidor</h2>
+    <p class="log-sub">Cada escaneo y cada intento queda anotado en el servidor con su hora y su resultado, entre o no entre. Los duplicados también quedan registrados. Esta lista se lee del servidor y se refresca sola; desde la tablet no se puede borrar.</p>
+    <ul class="log" id="log"></ul>
+    <p class="log-empty" id="log-empty">Todavía no hay intentos registrados en el servidor.</p>
+  </aside>
+
+  <footer class="hide-in-result">
+    <span>Lux Rides MX · Transporte ejecutivo</span>
+    <span>Escáner de tablet: el rol, la bitácora y el bloqueo de duplicados son los del servidor</span>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     Escáner de tablet del rol de choferes. Solo escáner: la
+     credencial del chofer y el admin viven en webs separadas.
+     Todo se verifica contra el servidor; en esta pantalla no
+     va ninguna clave ni ningún código de chofer.
+     Endpoints (POST, JSON):
+       /verificar_codigo   {p_codigo}
+       /confirmar_registro {p_codigo}
+       /rol_hoy            {}
+       /bitacora           {}
+       /cerrar_turno       {p_clave}
+     ============================================================ */
+  var API_BASE = "https://rol-choferes.vercel.app/api";
+  var REFRESH_MS = 5000;
+
+  var state = {
+    pendingCode: null,
+    pendingPerson: null,
+    confirming: false,
+    returnTimer: null,
+    returnTimeout: null,
+    cameraStream: null,
+    detector: null,
+    detectTimer: null,
+    detecting: false,
+    lastCamRaw: null,
+    camAbsentSince: 0,
+    coordinatorAbsent: false,
+    wakeLock: null,
+    serverOk: null,
+    lastRol: []
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screenScanner = $("screen-scanner"), screenVal = $("screen-validate");
+  var logList = $("log"), logEmpty = $("log-empty");
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function hora(ts){
+    var d = ts ? new Date(ts) : new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+  /* La hora del servidor puede venir como texto, ISO o epoch. */
+  function horaServidor(v){
+    if (v === null || v === undefined || v === "") return "";
+    if (typeof v === "number") return hora(v < 1e12 ? v * 1000 : v);
+    var s = String(v);
+    if (/^\d{1,2}:\d{2}/.test(s)) return s;
+    var d = new Date(s);
+    if (!isNaN(d.getTime())) return hora(d.getTime());
+    return s;
+  }
+  function initialsOf(name){
+    var parts = String(name || "").trim().split(/\s+/);
+    if (!parts.length || !parts[0]) return "?";
+    return (parts[0].charAt(0) + (parts[1] ? parts[1].charAt(0) : "")).toUpperCase();
+  }
+  /* Persona para mostrar: manda lo que responda el servidor
+     (nombre, folio, foto, placas, vehículo y posicion en el rol). */
+  function personFromServer(data){
+    if (!data || !data.nombre) return null;
+    return {
+      name: data.nombre,
+      initials: initialsOf(data.nombre),
+      folio: data.folio || "—",
+      foto: data.foto || data.foto_url || null,
+      placas: data.placas || null,
+      vehiculo: data.vehiculo || null,
+      posicion: (data.posicion === null || data.posicion === undefined)
+        ? null : data.posicion
+    };
+  }
+  /* Número en el rol según el rol que devuelve el servidor
+     (respaldo si la respuesta no trae el campo posicion). */
+  function posicionEnRol(folio, entries){
+    if (!folio) return null;
+    for (var i = 0; i < entries.length; i++){
+      if (entries[i].folio === folio)
+        return (entries[i].posicion === null || entries[i].posicion === undefined)
+          ? i + 1 : entries[i].posicion;
+    }
+    return null;
+  }
+  function paintAvatar(el, person){
+    el.innerHTML = "";
+    if (person && person.foto){
+      var img = document.createElement("img");
+      img.src = person.foto;
+      img.alt = "";
+      el.appendChild(img);
+    } else {
+      el.textContent = person ? person.initials : "?";
+    }
+  }
+
+  /* ---------- Llamadas al servidor ---------- */
+  function api(path, body){
+    var url = API_BASE.replace(/\/+$/, "") + path;
+    var opts = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    };
+    if (window.AbortController){
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 12000);
+    }
+    return fetch(url, opts).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(data){
+        if (!res.ok || data === null){
+          var e = new Error("servidor"); e.httpStatus = res.status;
+          throw e;
+        }
+        return data;
+      });
+    });
+  }
+  function serverErrorText(){
+    return "Sin conexión con el servidor: se necesita internet para verificar el código y registrar en el rol. Revise la conexión de la tablet e inténtelo de nuevo.";
+  }
+  function setServerStatus(ok){
+    if (state.serverOk === ok) return;
+    state.serverOk = ok;
+    var el = $("server-status");
+    if (ok){
+      el.className = "server-status ok";
+      el.textContent = "Sistema conectado al servidor: el rol, la bitácora y el bloqueo de duplicados son los del servidor. Escanear es registrar en el rol.";
+    } else {
+      el.className = "server-status bad";
+      el.textContent = "Sin conexión con el servidor: se necesita internet. Sin servidor no se verifica ni se registra a nadie.";
+    }
+  }
+  function say(el, kind, text){
+    el.className = "msg show " + kind;
+    el.innerHTML = text;
+  }
+  function clearSay(el){ el.className = "msg"; el.innerHTML = ""; }
+  function scannerSay(text){
+    var last = $("scanner-last");
+    last.hidden = false;
+    last.textContent = text;
+  }
+
+  /* ---------- Pantalla despierta (Wake Lock) ---------- */
+  function wakeSay(html){
+    var el = $("wake-status");
+    if (el) el.innerHTML = html;
+  }
+  function requestWakeLock(){
+    if (!navigator.wakeLock || !navigator.wakeLock.request){
+      wakeSay("<strong>Cámara encendida escaneando.</strong> Este navegador no permite Wake Lock para mantener la pantalla prendida: ajuste el tiempo de apagado de la tablet mientras el escáner esté activo.");
+      return;
+    }
+    navigator.wakeLock.request("screen").then(function(sentinel){
+      state.wakeLock = sentinel;
+      sentinel.addEventListener("release", function(){
+        if (state.wakeLock === sentinel) state.wakeLock = null;
+      });
+      wakeSay("<strong>Cámara frontal siempre encendida y pantalla prendida</strong> (Wake Lock activo): la tablet no se apaga mientras el escáner esté activo. El siguiente chofer pone su credencial frente a la tablet.");
+    }).catch(function(){
+      wakeSay("<strong>Cámara encendida escaneando.</strong> No se pudo activar Wake Lock en este equipo: ajuste el tiempo de apagado de la tablet mientras el escáner esté activo.");
+    });
+  }
+  function releaseWakeLock(){
+    if (!state.wakeLock) return;
+    var wl = state.wakeLock;
+    state.wakeLock = null;
+    try { var pr = wl.release(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && state.cameraStream && !state.wakeLock)
+      requestWakeLock();
+  });
+
+  /* ---------- Resultado en grande ---------- */
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+  var ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4z" stroke-linejoin="round"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>';
+
+  function clearReturnTimer(){
+    if (state.returnTimer){ clearInterval(state.returnTimer); state.returnTimer = null; }
+    if (state.returnTimeout){ clearTimeout(state.returnTimeout); state.returnTimeout = null; }
+  }
+  function returnToScanner(){
+    clearReturnTimer();
+    state.pendingCode = null;
+    state.pendingPerson = null;
+    state.confirming = false;
+    screenVal.hidden = true;
+    $("profile-idle").hidden = false;
+    document.body.setAttribute("data-mode", "scanner");
+    refreshServerLists();
+  }
+  function scheduleReturn(ms){
+    clearReturnTimer();
+    var total = ms || 6000;
+    var deadline = Date.now() + total;
+    $("return-note").hidden = false;
+    $("return-bar").hidden = false;
+    function paint(){
+      var left = deadline - Date.now();
+      if (left <= 0){ returnToScanner(); return; }
+      $("return-count").textContent = Math.ceil(left / 1000);
+      $("return-bar-fill").style.width = (left / total * 100).toFixed(1) + "%";
+    }
+    paint();
+    state.returnTimer = setInterval(paint, 100);
+    state.returnTimeout = setTimeout(returnToScanner, total);
+  }
+  function showValidationResult(r, kicker){
+    var person = r.person;
+    $("val-kicker").textContent = kicker;
+    paintAvatar($("val-avatar"), person);
+    $("val-name").textContent = person ? person.name : "Código no reconocido";
+    $("val-folio").textContent = person ? ("Folio " + person.folio) : "Sin folio";
+    /* Placas y vehículo del servidor, en grande; si el servidor
+       no los trae, no se inventa nada y la fila se oculta. */
+    var placas = person ? person.placas : null;
+    var vehiculo = person ? person.vehiculo : null;
+    $("val-plate").hidden = !placas;
+    if (placas) $("val-plate-text").textContent = placas;
+    $("val-vehicle").hidden = !vehiculo;
+    if (vehiculo) $("val-vehicle").textContent = vehiculo;
+    $("val-plate-row").hidden = !(placas || vehiculo);
+    /* Número asignado en el rol, en grande (campo posicion). */
+    var posicion = (r.posicion === null || r.posicion === undefined)
+      ? (person ? person.posicion : null) : r.posicion;
+    $("val-rol-number").hidden = (posicion === null || posicion === undefined);
+    if (posicion !== null && posicion !== undefined)
+      $("val-rol-value").textContent = posicion;
+    var status = $("val-status");
+    status.className = "status " + (r.pending ? "pending" : (r.ok ? "ok" : "bad"));
+    status.innerHTML = (r.pending ? "" : (r.ok ? ICON_OK : ICON_BAD)) + r.label;
+    $("val-detail").textContent = r.detail;
+    $("val-list-note").textContent = r.listNote ||
+      (r.ok ? "Ya quedó en el rol del servidor y en la bitácora, con su hora."
+            : "El intento ya quedó anotado en la bitácora del servidor con su hora.");
+    var btnConfirm = $("btn-confirm-identity");
+    btnConfirm.hidden = !r.pending;
+    btnConfirm.disabled = false;
+    btnConfirm.textContent = "Confirmar identidad";
+    $("btn-reject-identity").hidden = !r.pending;
+    $("btn-next-scan").hidden = !!r.pending;
+    scannerSay("Último registro: " + (person ? person.name : "código no reconocido") +
+      " — " + r.label +
+      ((posicion !== null && posicion !== undefined) ? " · Número " + posicion + " en el rol" : "") +
+      " · " + hora());
+    $("profile-idle").hidden = true;
+    screenVal.hidden = false;
+    document.body.setAttribute("data-mode", "validate");
+    /* En horizontal el perfil ya se ve a la derecha; en vertical
+       o teléfono se lleva la vista a la credencial. */
+    if (window.matchMedia && window.matchMedia("(max-width: 899px)").matches)
+      $("profile-card").scrollIntoView({ behavior:"smooth", block:"start" });
+    if (r.pending){
+      clearReturnTimer();
+      $("return-note").hidden = true;
+      $("return-bar").hidden = true;
+    } else {
+      scheduleReturn(r.returnMs);
+    }
+  }
+  $("btn-next-scan").addEventListener("click", returnToScanner);
+
+  /* ---------- Verificación contra el servidor ----------
+     verificar_codigo decide: código válido espera «Confirmar
+     identidad»; DUPLICADO, CÓDIGO VENCIDO y NO VÁLIDO salen en
+     rojo, tal como responda el servidor. */
+  function absentResult(kicker){
+    showValidationResult({ ok:false, returnMs:7000, person:null,
+      label:"COORDINADOR AUSENTE · NO REGISTRADO",
+      detail:"La tablet está sola: falta el coordinador que coteje la cara y confirme la identidad. No se mandó nada al servidor y nadie entró al rol.",
+      listNote:"No entró al rol del turno." }, kicker);
+  }
+  function errorDetail(estado, person, posicion){
+    var quien = person ? person.name : "ese chofer";
+    if (estado === "DUPLICADO")
+      return "Alerta: " + quien + " ya está en el rol de hoy en el servidor" +
+        ((posicion !== null && posicion !== undefined)
+          ? ", con el número " + posicion + " asignado" : "") +
+        ". El servidor bloquea el segundo registro; si la cara de enfrente no es la de la foto, no lo deje pasar.";
+    if (estado === "CÓDIGO VENCIDO")
+      return "Ese código ya venció en el servidor: el QR dinámico cambia cada 20 segundos. Una foto o una captura vieja no sirve; pida el código que trae en pantalla ahora.";
+    return "El servidor no reconoce ese código como código de un chofer de Lux Rides, o fue alterado. No se registró a nadie.";
+  }
+  function verifyCode(code, kicker){
+    if (state.coordinatorAbsent){ absentResult(kicker); return; }
+    api("/verificar_codigo", { p_codigo: code }).then(function(data){
+      setServerStatus(true);
+      var person = personFromServer(data);
+      var estado = data.estado || (data.ok ? "CÓDIGO VÁLIDO" : "NO VÁLIDO");
+      if (data.ok){
+        state.pendingCode = code;
+        state.pendingPerson = person;
+        showValidationResult({ ok:false, pending:true, person:person,
+          label: estado,
+          detail:"El servidor reconoce el código" + (person ? " de " + person.name : "") +
+            ". Coteje la cara de enfrente con esta foto y este nombre; si coincide, toque «Confirmar identidad».",
+          listNote:"Todavía no está en el rol: falta confirmar su identidad. Al confirmar, el servidor lo registra con su hora." },
+          kicker);
+      } else {
+        state.pendingCode = null;
+        state.pendingPerson = null;
+        /* En DUPLICADO el servidor también manda su posicion;
+           si no viniera, se lee del rol de hoy del servidor. */
+        var posicion = person ? person.posicion : null;
+        if ((posicion === null || posicion === undefined) && estado === "DUPLICADO" && person)
+          posicion = posicionEnRol(person.folio, state.lastRol);
+        showValidationResult({ ok:false, person:person, label:estado,
+          posicion:posicion,
+          detail:errorDetail(estado, person, posicion) }, kicker);
+      }
+      refreshServerLists();
+    }).catch(function(){
+      setServerStatus(false);
+      showValidationResult({ ok:false, person:null, label:"SIN CONEXIÓN",
+        detail:serverErrorText(),
+        listNote:"No se registró a nadie: sin servidor no hay registro." }, kicker);
+    });
+  }
+  /* «Confirmar identidad» manda confirmar_registro al servidor:
+     REGISTRADO con la hora del servidor, o el error que
+     responda (DUPLICADO, CÓDIGO VENCIDO, NO VÁLIDO), en rojo. */
+  function confirmIdentity(){
+    var code = state.pendingCode;
+    var person = state.pendingPerson;
+    if (!code || state.confirming) return;
+    state.confirming = true;
+    var btnConfirm = $("btn-confirm-identity");
+    btnConfirm.disabled = true;
+    btnConfirm.textContent = "Registrando en el servidor…";
+    api("/confirmar_registro", { p_codigo: code }).then(function(data){
+      state.confirming = false;
+      state.pendingCode = null;
+      state.pendingPerson = null;
+      setServerStatus(true);
+      var shown = personFromServer(data) || person;
+      /* Conserva foto, placas y vehículo si la confirmación no los repite. */
+      if (shown && person){
+        if (!shown.foto) shown.foto = person.foto;
+        if (!shown.placas) shown.placas = person.placas;
+        if (!shown.vehiculo) shown.vehiculo = person.vehiculo;
+      }
+      var estado = data.estado || (data.ok ? "REGISTRADO" : "NO VÁLIDO");
+      if (data.ok){
+        var h = horaServidor(data.hora);
+        var muestraRegistrado = function(posicion){
+          showValidationResult({ ok:true, returnMs:8000, person:shown,
+            posicion:posicion,
+            label:"REGISTRADO",
+            detail:"Identidad confirmada: el servidor registró a " +
+              (shown ? shown.name : "el chofer") + " en el rol de hoy" +
+              ((posicion !== null && posicion !== undefined)
+                ? " con el número " + posicion : "") +
+              (h ? ", a las " + h : "") +
+              ". La cámara sigue escaneando para el siguiente chofer." },
+            "Registro en el rol del turno");
+          refreshServerLists();
+        };
+        var posicion = shown ? shown.posicion : null;
+        if (posicion !== null && posicion !== undefined){
+          muestraRegistrado(posicion);
+        } else {
+          /* Respaldo: el número se lee del rol de hoy del servidor. */
+          api("/rol_hoy", {}).then(function(rolData){
+            var entries = Array.isArray(rolData) ? rolData : (rolData.rol || []);
+            state.lastRol = entries;
+            renderRol(entries);
+            muestraRegistrado(shown ? posicionEnRol(shown.folio, entries) : null);
+          }).catch(function(){ muestraRegistrado(null); });
+        }
+      } else {
+        var posErr = shown ? shown.posicion : null;
+        if ((posErr === null || posErr === undefined) && estado === "DUPLICADO" && shown)
+          posErr = posicionEnRol(shown.folio, state.lastRol);
+        showValidationResult({ ok:false, person:shown, label:estado,
+          posicion:posErr,
+          detail:errorDetail(estado, shown, posErr) }, "Confirmación de identidad en la tablet");
+        refreshServerLists();
+      }
+    }).catch(function(){
+      state.confirming = false;
+      setServerStatus(false);
+      showValidationResult({ ok:false, person:person, label:"SIN CONEXIÓN",
+        detail:serverErrorText(),
+        listNote:"No quedó registrado: sin servidor no hay registro. Vuelva a escanear cuando haya conexión." },
+        "Confirmación de identidad en la tablet");
+    });
+  }
+  $("btn-confirm-identity").addEventListener("click", confirmIdentity);
+  $("btn-reject-identity").addEventListener("click", function(){
+    var person = state.pendingPerson;
+    if (!state.pendingCode) return;
+    state.pendingCode = null;
+    state.pendingPerson = null;
+    showValidationResult({ ok:false, person:person, label:"NO REGISTRADO",
+      detail:"Registro rechazado porque la cara no coincidió con la foto" +
+        (person ? " de " + person.name : "") +
+        ". No se mandó la confirmación al servidor y no entró al rol del turno." },
+      "Cotejo de identidad en la tablet");
+  });
+
+  /* Código leído por la cámara o tecleado a mano: se manda tal
+     cual al servidor (QR dinámico firmado, código fijo del pase
+     o pase de wallet). Una dirección web no se abre nunca. */
+  function handleCode(raw, kicker){
+    raw = String(raw || "").trim();
+    if (!raw) return;
+    if (/^[A-Za-z]{2,4}-\d{2,4}$/.test(raw)){
+      verifyCode(raw.toUpperCase(), kicker);
+      return;
+    }
+    if (/pass\.walletwallet\.dev\/p\//i.test(raw)){
+      verifyCode(raw, kicker);
+      return;
+    }
+    if (/^https?:\/\//i.test(raw)){
+      if (state.coordinatorAbsent){ absentResult(kicker); return; }
+      showValidationResult({ ok:false, label:"NO VÁLIDO", person:null,
+        detail:"Ese código manda a una página y aquí no se abre ninguna web: escanear es registrar en el rol. Pida al chofer el código de su pase o el QR dinámico de su credencial." },
+        kicker);
+      return;
+    }
+    verifyCode(raw, kicker);
+  }
+
+  /* Entrada manual de código */
+  $("manual-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var input = $("manual-input");
+    var code = input.value.trim();
+    if (!code){
+      say($("manual-msg"), "bad", "Teclee el código del chofer para verificarlo en el servidor.");
+      input.focus();
+      return;
+    }
+    clearSay($("manual-msg"));
+    input.value = "";
+    handleCode(code, "Código tecleado en la tablet");
+  });
+
+  /* Interruptor «Coordinador ausente»: la tablet sola no manda
+     nada al servidor, porque falta quien confirme la identidad. */
+  $("switch-absent").addEventListener("change", function(){
+    state.coordinatorAbsent = this.checked;
+    this.setAttribute("aria-checked", this.checked ? "true" : "false");
+    $("absent-note").hidden = !this.checked;
+  });
+
+  /* ---------- Rol y bitácora del servidor, refresco solo ---------- */
+  function renderRol(entries){
+    state.lastRol = entries;
+    var list = $("rol-list");
+    list.innerHTML = "";
+    $("rol-empty").style.display = entries.length ? "none" : "";
+    entries.forEach(function(e, i){
+      var name = e.nombre || "Chofer";
+      var li = document.createElement("li");
+      /* Número asignado en el rol (posicion del servidor). */
+      var pos = document.createElement("span");
+      pos.className = "rpos";
+      pos.textContent = (e.posicion === null || e.posicion === undefined)
+        ? i + 1 : e.posicion;
+      pos.setAttribute("aria-label", "Número " + pos.textContent + " en el rol");
+      var av = document.createElement("span");
+      av.className = "avatar"; av.setAttribute("aria-hidden", "true");
+      paintAvatar(av, { name:name, initials:initialsOf(name), foto:e.foto || e.foto_url || null });
+      var mid = document.createElement("span");
+      mid.className = "rmid";
+      var nm = document.createElement("span"); nm.className = "rname"; nm.textContent = name;
+      var tm = document.createElement("span"); tm.className = "rtime";
+      tm.textContent = (e.folio ? "Folio " + e.folio + " · " : "") +
+        "Entró al rol a las " + horaServidor(e.hora);
+      mid.appendChild(nm); mid.appendChild(document.createElement("br"));
+      if (e.placas){
+        var pl = document.createElement("span");
+        pl.className = "rplate";
+        pl.textContent = "Placas " + e.placas;
+        mid.appendChild(pl);
+        mid.appendChild(document.createElement("br"));
+      }
+      mid.appendChild(tm);
+      var chip = document.createElement("span");
+      chip.className = "chip ok";
+      chip.textContent = e.metodo ? String(e.metodo).toUpperCase() : "EN EL ROL";
+      li.appendChild(pos); li.appendChild(av); li.appendChild(mid); li.appendChild(chip);
+      list.appendChild(li);
+    });
+  }
+  function renderLog(entries){
+    logList.innerHTML = "";
+    logEmpty.style.display = entries.length ? "none" : "";
+    entries.forEach(function(e){
+      var li = document.createElement("li");
+      var t = document.createElement("time"); t.textContent = horaServidor(e.creado_en);
+      var resultado = String(e.resultado || "");
+      var chip = document.createElement("span");
+      chip.className = "chip " + (/REGISTRADO|VÁLIDO/.test(resultado) && !/NO VÁLIDO/.test(resultado)
+        ? "ok" : (/DUPLICADO|VENCIDO|NO VÁLIDO|RECHAZ/.test(resultado) ? "bad" : "neutral"));
+      chip.textContent = resultado || "INTENTO";
+      var w = document.createElement("span");
+      w.className = "what";
+      w.textContent = (e.chofer_id ? e.chofer_id + " — " : "") + (e.detalle || "");
+      li.appendChild(t); li.appendChild(chip); li.appendChild(w);
+      logList.appendChild(li);
+    });
+  }
+  var refreshing = false;
+  function refreshServerLists(){
+    if (refreshing) return;
+    refreshing = true;
+    var done = 0;
+    function finish(ok){
+      done++;
+      if (ok !== null) setServerStatus(ok);
+      if (done >= 2) refreshing = false;
+    }
+    api("/rol_hoy", {}).then(function(data){
+      renderRol(Array.isArray(data) ? data : (data.rol || []));
+      finish(true);
+    }).catch(function(){ finish(false); });
+    api("/bitacora", {}).then(function(data){
+      renderLog(Array.isArray(data) ? data : (data.bitacora || []));
+      finish(true);
+    }).catch(function(){ finish(false); });
+  }
+  setInterval(refreshServerLists, REFRESH_MS);
+
+  /* Escáner bloqueado: cerrar el turno pide la clave del
+     coordinador y la valida el servidor (cerrar_turno). */
+  function lockAdmin(message){
+    $("coordinator-panel").hidden = true;
+    $("coordinator-key").value = "";
+    clearSay($("coordinator-msg"));
+    if (message) scannerSay(message);
+  }
+  $("btn-close-turno").addEventListener("click", function(){
+    $("coordinator-panel").hidden = false;
+    clearSay($("coordinator-msg"));
+    $("coordinator-panel").scrollIntoView({ behavior:"smooth", block:"nearest" });
+    $("coordinator-key").focus();
+  });
+  $("btn-cancel-key").addEventListener("click", function(){
+    lockAdmin("Sin la clave no se hizo ningún cambio: el rol sigue bloqueado en modo escáner.");
+  });
+  $("coordinator-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var clave = $("coordinator-key").value.trim();
+    if (!clave){
+      say($("coordinator-msg"), "bad", "Escriba la clave del coordinador.");
+      return;
+    }
+    say($("coordinator-msg"), "info", "Cerrando el turno en el servidor…");
+    api("/cerrar_turno", { p_clave: clave }).then(function(data){
+      setServerStatus(true);
+      if (data.ok){
+        lockAdmin("Turno cerrado por el coordinador en el servidor: el rol de hoy quedó vacío y la tablet sigue en modo escáner bloqueado.");
+        refreshServerLists();
+        screenScanner.scrollIntoView({ behavior:"smooth", block:"start" });
+      } else {
+        say($("coordinator-msg"), "bad", (data.estado || "CLAVE INCORRECTA") +
+          ". El servidor no cerró el turno y el rol sigue como está.");
+        $("coordinator-key").select();
+      }
+    }).catch(function(){
+      setServerStatus(false);
+      say($("coordinator-msg"), "bad", serverErrorText() + " El turno no se cerró.");
+    });
+  });
+
+  /* Cámara FRONTAL continua de la tablet, como escáner de tienda:
+     el chofer pone su credencial frente a la tablet. Se pide
+     getUserMedia con facingMode 'user' (exacto primero) y, si el
+     aparato enumera varias cámaras, se elige la frontal por su
+     etiqueta. La vista previa va espejada por CSS, pero la
+     decodificación QR (jsQR; BarcodeDetector si jsQR no cargó)
+     trabaja sobre el fotograma crudo, sin espejar, para leer bien
+     el código. Lo leído se manda tal cual al servidor. */
+  function isFrontCameraLabel(label){
+    label = String(label || "").toLowerCase();
+    if (/back|rear|environment|trasera|posterior/.test(label)) return false;
+    return /front|frontal|facing front|facetime|selfie|\buser\b/.test(label);
+  }
+  function chooseEnumeratedFrontCamera(stream){
+    var md = navigator.mediaDevices;
+    if (!md.enumerateDevices) return stream;
+    return md.enumerateDevices().then(function(devices){
+      var fronts = devices.filter(function(d){
+        return d.kind === "videoinput" && d.deviceId && isFrontCameraLabel(d.label);
+      });
+      if (!fronts.length) return stream;
+      var track = stream.getVideoTracks()[0];
+      var settings = (track && track.getSettings) ? track.getSettings() : {};
+      if (settings.facingMode === "user") return stream;
+      if (!settings.deviceId || fronts[0].deviceId === settings.deviceId) return stream;
+      return md.getUserMedia({
+        video: { deviceId: { exact: fronts[0].deviceId },
+                 width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      }).then(function(frontStream){
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        return frontStream;
+      }).catch(function(){ return stream; });
+    }).catch(function(){ return stream; });
+  }
+  function frontCameraStream(){
+    var md = navigator.mediaDevices;
+    var attempts = [
+      { video: { facingMode: { exact: "user" },
+                 width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+      { video: { facingMode: "user",
+                 width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }
+    ];
+    function tryAt(i){
+      return md.getUserMedia(attempts[i]).catch(function(err){
+        if (i + 1 < attempts.length && err &&
+            (err.name === "OverconstrainedError" ||
+             err.name === "ConstraintNotSatisfiedError" ||
+             err.name === "NotFoundError"))
+          return tryAt(i + 1);
+        throw err;
+      });
+    }
+    return tryAt(0).then(chooseEnumeratedFrontCamera);
+  }
+  function stopCamera(){
+    if (state.detectTimer){ clearInterval(state.detectTimer); state.detectTimer = null; }
+    if (state.cameraStream){
+      state.cameraStream.getTracks().forEach(function(t){ t.stop(); });
+      state.cameraStream = null;
+    }
+    state.detector = null;
+    state.lastCamRaw = null;
+    state.camAbsentSince = 0;
+    releaseWakeLock();
+    var video = $("scan-video");
+    video.hidden = true;
+    video.srcObject = null;
+    $("scan-waiting").hidden = false;
+    $("btn-camera").textContent = "Activar cámara frontal";
+    wakeSay("Toque «Activar cámara frontal» una vez y dé el permiso: la cámara frontal queda siempre encendida escaneando, como escáner de tienda, y la pantalla de la tablet no se apaga mientras el escáner esté activo.");
+  }
+  function onCameraRaw(raw){
+    if (!raw){
+      if (state.lastCamRaw && !state.camAbsentSince) state.camAbsentSince = Date.now();
+      if (state.lastCamRaw && Date.now() - state.camAbsentSince > 1200){
+        state.lastCamRaw = null; state.camAbsentSince = 0;
+      }
+      return;
+    }
+    state.camAbsentSince = 0;
+    if (raw === state.lastCamRaw) return;
+    state.lastCamRaw = raw;
+    if (document.body.getAttribute("data-mode") === "validate") return;
+    handleCode(raw, "Código leído por la cámara de la tablet");
+  }
+  var scanCanvas = document.createElement("canvas");
+  function detectLoop(){
+    if (state.detecting) return;
+    if (document.body.getAttribute("data-mode") === "validate") return;
+    var video = $("scan-video");
+    if (!state.cameraStream || video.readyState < 2) return;
+    if (window.jsQR){
+      var vw = video.videoWidth, vh = video.videoHeight;
+      if (!vw || !vh) return;
+      var scale = Math.min(1, 720 / vw);
+      scanCanvas.width = Math.round(vw * scale);
+      scanCanvas.height = Math.round(vh * scale);
+      var ctx = scanCanvas.getContext("2d", { willReadFrequently:true });
+      /* Sin espejar: el espejo de la vista previa es solo CSS y no toca el
+         fotograma; aquí se dibuja tal cual sale de la cámara frontal para
+         que jsQR lea el código en su orientación real. */
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+      var img;
+      try { img = ctx.getImageData(0, 0, scanCanvas.width, scanCanvas.height); }
+      catch(e){ return; }
+      var code = window.jsQR(img.data, img.width, img.height,
+                             { inversionAttempts:"attemptBoth" });
+      onCameraRaw(code ? code.data : "");
+      return;
+    }
+    if (!state.detector) return;
+    state.detecting = true;
+    state.detector.detect(video).then(function(codes){
+      state.detecting = false;
+      onCameraRaw(codes && codes.length ? (codes[0].rawValue || "") : "");
+    }).catch(function(){ state.detecting = false; });
+  }
+  $("btn-camera").addEventListener("click", function(){
+    var msg = $("camera-msg");
+    if (state.cameraStream){ stopCamera(); clearSay(msg); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
+        (!window.jsQR && !window.BarcodeDetector)){
+      say(msg, "info", "Este navegador no permite escanear dentro de la página. Use la entrada manual de código de abajo.");
+      return;
+    }
+    clearSay(msg);
+    frontCameraStream()
+      .then(function(stream){
+        state.cameraStream = stream;
+        state.detector = (!window.jsQR && window.BarcodeDetector)
+          ? new window.BarcodeDetector({ formats:["qr_code"] }) : null;
+        var video = $("scan-video");
+        video.srcObject = stream;
+        video.hidden = false;
+        $("scan-waiting").hidden = true;
+        $("btn-camera").textContent = "Detener cámara frontal";
+        video.play();
+        state.detectTimer = setInterval(detectLoop, 250);
+        requestWakeLock();
+        say(msg, "info", "Cámara frontal siempre encendida en escáner continuo, como escáner de tienda: el chofer pone su credencial frente a la tablet y se lee el QR dinámico o el código fijo de su pase. Escanear es registrar en el rol, nada de abrir webs.");
+      })
+      .catch(function(){
+        say(msg, "info", "No se pudo activar la cámara frontal en este equipo o no se dio permiso. Use la entrada manual de código de abajo.");
+      });
+  });
+  $("btn-fullscreen").addEventListener("click", function(){
+    var msg = $("camera-msg");
+    if (document.fullscreenElement){
+      if (document.exitFullscreen) document.exitFullscreen();
+      return;
+    }
+    var el = document.documentElement;
+    if (!el.requestFullscreen){
+      say(msg, "info", "Este navegador no permite pantalla completa desde la página. Deje la tablet en este escáner, con la cámara encendida.");
+      return;
+    }
+    var pr = el.requestFullscreen();
+    if (pr && pr.catch) pr.catch(function(){
+      say(msg, "info", "No se pudo entrar a pantalla completa en este equipo. Deje la tablet en este escáner, con la cámara encendida.");
+    });
+  });
+
+  refreshServerLists();
+})();
+</script>
+</body>
+</html>
