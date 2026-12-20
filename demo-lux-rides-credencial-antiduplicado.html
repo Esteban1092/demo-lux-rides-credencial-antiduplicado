@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Credencial del chofer — Lux Rides MX</title>
+<style>
+  :root{
+    --ink:#17191f; --ink-2:#23252b;
+    --paper:#f4f0e8; --paper-2:#ece5d8;
+    --card:#1d2027; --card-2:#262a33;
+    --brass:#b08a3e; --brass-soft:#c9a961; --brass-dark:#7a5c1e;
+    --muted:#5d5a50; --line:#d8d0bf;
+    --green:#14663e; --green-bg:#e2f1e7;
+    --red:#a61f18; --red-bg:#fae8e5;
+    --serif:Georgia,"Times New Roman",Times,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink-2);
+    font-family:var(--sans);font-size:16px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px 56px}
+
+  header{border-bottom:1px solid var(--line)}
+  .brandrow{max-width:920px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:14px}
+  .monogram{
+    width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;
+    border:1.5px solid var(--brass);color:var(--ink);
+    font-family:var(--serif);font-size:17px;letter-spacing:.06em;
+  }
+  .brandname{font-family:var(--serif);font-size:19px;letter-spacing:.14em;color:var(--ink);line-height:1.2;white-space:nowrap}
+  .brandsub{font-size:12.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .demo-chip{
+    margin-left:auto;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--brass);color:var(--brass-dark);padding:6px 12px;border-radius:999px;white-space:nowrap;
+  }
+  .intro{padding:32px 0 6px;max-width:720px}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(29px,5.4vw,44px);line-height:1.12;color:var(--ink);margin:0 0 14px}
+  h1 em{font-style:italic;color:var(--brass-dark)}
+  .intro p{margin:0;font-size:17px;color:#3c3e45}
+  .intro p + p{margin-top:10px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    font-size:15.5px;font-weight:600;padding:12px 22px;border:1.5px solid var(--ink);
+    background:var(--ink);color:var(--paper);text-decoration:none;
+  }
+  .btn svg{width:20px;height:20px;flex:0 0 20px}
+  .btn-brass{background:var(--brass);border-color:var(--brass);color:#1c1710}
+  .btn-ghost{background:transparent;color:var(--ink)}
+  .btn-ghost-light{background:transparent;color:#efe9db;border-color:#6b7280}
+  .btn[disabled]{opacity:.55;cursor:wait}
+  .msg{margin-top:14px;padding:13px 15px;font-size:15px;display:none}
+  .msg.show{display:block}
+  .msg.bad{background:var(--red-bg);color:var(--red);border:1px solid var(--red);font-weight:600}
+  .msg.ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green);font-weight:600}
+  .msg.info{background:#f7efdb;color:#5f4712;border:1px solid var(--brass)}
+
+  /* ---------- Acceso ---------- */
+  .screen{margin-top:26px}
+  .panel{background:#fbf8f1;border:1px solid var(--line);padding:26px}
+  .panel h2{font-family:var(--serif);font-weight:400;font-size:25px;color:var(--ink);margin:0 0 6px}
+  .panel > p{margin:0 0 18px;color:#3c3e45;font-size:15.5px}
+  .who{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+  .who button{
+    background:#fff;border:1.5px solid var(--line);padding:18px 16px;text-align:left;
+    display:flex;gap:14px;align-items:center;color:var(--ink-2);
+  }
+  .who button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .avatar{
+    width:56px;height:56px;flex:0 0 56px;border-radius:50%;display:grid;place-items:center;
+    background:var(--card);color:var(--brass-soft);font-family:var(--serif);font-size:20px;letter-spacing:.05em;
+    border:1.5px solid var(--brass);
+  }
+  .who .wname{font-family:var(--serif);font-size:19px;color:var(--ink);line-height:1.25}
+  .who .wfolio{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  label.pin-label{display:block;font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .pin-row{display:flex;gap:12px;flex-wrap:wrap}
+  .pin-row input{
+    flex:1 1 180px;min-height:52px;font-size:22px;letter-spacing:.35em;text-align:center;
+    font-family:var(--mono);border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:10px;
+  }
+  .pin-row .btn{min-height:52px}
+  .or{display:flex;align-items:center;gap:14px;margin:24px 0 18px;color:var(--muted);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+  .or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+  .huella-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .huella-note{font-size:14px;color:#3c3e45;margin:14px 0 0;max-width:640px}
+  .link-btn{background:none;border:0;color:var(--brass-dark);font-weight:600;font-size:14.5px;padding:10px 6px;text-decoration:underline;text-underline-offset:3px}
+
+  /* ---------- Credencial ---------- */
+  .credential{
+    background:var(--card);color:#efe9db;border-top:4px solid var(--brass);
+    padding:26px;box-shadow:0 18px 40px rgba(23,25,31,.22);
+  }
+  .cred-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid #3a3f4a;padding-bottom:14px}
+  .cred-brand{font-family:var(--serif);letter-spacing:.16em;font-size:16px;color:#f4efe2;white-space:nowrap}
+  .cred-kind{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9b2a0}
+  .example-stamp{
+    margin-left:auto;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--brass-soft);border:1px solid var(--brass);padding:4px 9px;white-space:nowrap;
+  }
+  .cred-main{display:flex;gap:22px;margin-top:22px;align-items:center}
+  .avatar-big{
+    width:104px;height:104px;flex:0 0 104px;border-radius:50%;display:grid;place-items:center;
+    background:var(--card-2);color:var(--brass-soft);font-family:var(--serif);font-size:38px;letter-spacing:.05em;
+    border:2px solid var(--brass);
+  }
+  .cred-name{font-family:var(--serif);font-size:clamp(26px,4.6vw,34px);line-height:1.15;color:#f7f2e4;margin:0 0 4px}
+  .cred-role{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#b9b2a0}
+  .cred-folio{font-family:var(--mono);font-size:15px;color:#efe9db;margin-top:10px}
+  .cred-folio span{color:#9d9684;font-family:var(--sans);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;margin-right:8px}
+  .code-zone{margin-top:24px;border-top:1px solid #3a3f4a;padding-top:22px}
+  .qr-panel{display:flex;gap:26px;align-items:center}
+  .qr-frame{background:#fff;padding:14px;line-height:0;flex:0 0 auto}
+  .qr-frame canvas{width:228px;height:228px;display:block}
+  .qr-side{min-width:0}
+  .qr-status{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-soft)}
+  .qr-token{font-family:var(--mono);font-size:21px;letter-spacing:.14em;color:#f7f2e4;margin:4px 0 2px;word-break:break-all}
+  .qr-note{font-size:14.5px;color:#c6bfa9;margin:0 0 14px}
+  .countdown{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .ring{width:48px;height:48px;flex:0 0 48px}
+  .ring .track{stroke:#3a3f4a}
+  .ring .bar{stroke:var(--brass-soft);transition:stroke-dashoffset .12s linear}
+  .count-num{font-family:var(--serif);font-size:26px;color:#f7f2e4;line-height:1}
+  .count-lbl{font-size:12.5px;color:#b9b2a0;letter-spacing:.06em;text-transform:uppercase}
+  .qr-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .qr-actions .btn{padding:11px 18px;font-size:15px}
+
+  .photo-card{margin-top:22px;border:1px solid var(--line);background:#fff;padding:20px}
+  .photo-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .photo-head svg{width:20px;height:20px;color:var(--brass-dark)}
+  .photo-head h3{margin:0;font-size:16.5px;color:var(--ink)}
+  .photo-head time{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)}
+  .photo-frame{
+    background:#fff;border:1px solid var(--line);padding:16px 16px 12px;text-align:center;
+    box-shadow:0 6px 18px rgba(23,25,31,.10);transform:rotate(-1.2deg);max-width:250px;margin:4px auto 14px;
+  }
+  .photo-frame canvas{width:168px;height:168px;display:block;margin:0 auto}
+  .photo-frame figcaption{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:10px;letter-spacing:.08em}
+  .photo-card p{font-size:14.5px;color:#3c3e45;margin:0 0 14px}
+
+  /* ---------- Token digital ---------- */
+  .token-zone{margin-top:24px;border-top:1px solid #3a3f4a;padding-top:22px;text-align:center}
+  .token-label{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-soft)}
+  .token-digits{
+    font-family:var(--mono);font-weight:700;font-size:clamp(54px,13vw,78px);
+    letter-spacing:.16em;color:#f7f2e4;line-height:1.15;margin:6px 0 2px;
+  }
+  .token-count{font-size:14px;color:#b9b2a0;letter-spacing:.04em}
+  .token-count span{font-family:var(--serif);font-size:20px;color:#f7f2e4}
+  .token-bar{height:4px;background:#3a3f4a;max-width:420px;margin:12px auto 16px}
+  .token-bar span{display:block;height:100%;background:var(--brass-soft);width:100%;transition:width .12s linear}
+  .token-note{font-size:14.5px;color:#c6bfa9;margin:0 auto;max-width:580px}
+
+  /* ---------- Validador y wallet ---------- */
+  .validator-panel,.wallet-panel{margin-top:26px}
+  .token-row input{
+    flex:1 1 180px;min-width:0;min-height:56px;font-size:30px;letter-spacing:.32em;text-align:center;
+    font-family:var(--mono);border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:10px;
+  }
+  .token-row .btn{min-height:56px}
+  .wallet-btns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .wallet-btns .btn{min-height:56px;text-align:center}
+
+  /* ---------- Validación ---------- */
+  .result{
+    background:#fbf8f1;border:1px solid var(--line);padding:30px 24px;text-align:center;
+  }
+  .result .avatar-xl{
+    width:132px;height:132px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
+    background:var(--card);color:var(--brass-soft);font-family:var(--serif);font-size:48px;letter-spacing:.05em;
+    border:2px solid var(--brass);
+  }
+  .result-kicker{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .result-name{font-family:var(--serif);font-size:clamp(30px,6vw,40px);color:var(--ink);margin:18px 0 2px;line-height:1.15}
+  .result-folio{font-family:var(--mono);font-size:14px;color:var(--muted);margin-bottom:20px}
+  .status{
+    display:inline-flex;align-items:center;gap:10px;font-size:23px;font-weight:800;letter-spacing:.08em;
+    padding:13px 28px;border:2px solid;
+  }
+  .status svg{width:25px;height:25px}
+  .status.ok{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+  .status.bad{color:var(--red);background:var(--red-bg);border-color:var(--red)}
+  .result-detail{margin:16px auto 0;font-size:15.5px;color:#3c3e45;max-width:480px}
+  .result-actions{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+  /* ---------- Bitácora ---------- */
+  .log-panel{margin-top:26px;background:#fbf8f1;border:1px solid var(--line);padding:24px}
+  .log-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .log-head h2{font-family:var(--serif);font-weight:400;font-size:23px;color:var(--ink);margin:0}
+  .log-head button{
+    margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--muted);
+    font-size:13.5px;font-weight:600;padding:8px 14px;min-height:38px;
+  }
+  .log-sub{font-size:14px;color:var(--muted);margin:0 0 14px}
+  ul.log{list-style:none;margin:0;padding:0}
+  ul.log li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--paper-2);font-size:14.5px}
+  ul.log time{font-family:var(--mono);font-size:13px;color:var(--muted);flex:0 0 66px;padding-top:2px}
+  .chip{flex:0 0 auto;font-size:11.5px;font-weight:800;letter-spacing:.07em;padding:4px 9px;border:1px solid;margin-top:1px}
+  .chip.ok{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+  .chip.bad{color:var(--red);background:var(--red-bg);border-color:var(--red)}
+  ul.log .what{color:#33353c}
+  ul.log .what .mono{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .log-empty{color:var(--muted);font-size:14.5px;padding:12px 0 4px;border-top:1px solid var(--paper-2)}
+
+  /* ---------- Instrucciones y explicación ---------- */
+  .howto{margin-top:30px}
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:paso}
+  ol.steps li{
+    counter-increment:paso;position:relative;padding:11px 0 11px 46px;
+    border-top:1px solid var(--paper-2);font-size:15.5px;color:#33353c;
+  }
+  ol.steps li::before{
+    content:counter(paso);position:absolute;left:0;top:9px;width:30px;height:30px;
+    border:1px solid var(--brass);color:var(--brass-dark);font-family:var(--serif);font-size:15px;
+    display:grid;place-items:center;border-radius:50%;
+  }
+  ol.steps strong{color:var(--ink)}
+  .explain{margin-top:52px;border-top:2px solid var(--ink);padding-top:30px}
+  .explain h2{font-family:var(--serif);font-weight:400;font-size:clamp(25px,4vw,34px);color:var(--ink);margin:0 0 10px}
+  .explain > p{max-width:740px;color:#3c3e45;margin:0 0 24px;font-size:16.5px}
+  .layers{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:#fbf8f1}
+  .layer{padding:22px 20px}
+  .layer + .layer{border-left:1px solid var(--line)}
+  .layer .num{font-family:var(--serif);font-size:15px;color:var(--brass-dark);letter-spacing:.1em}
+  .layer svg{width:30px;height:30px;color:var(--ink);margin:12px 0 10px;display:block}
+  .layer h3{margin:0 0 7px;font-size:17px;color:var(--ink)}
+  .layer p{margin:0;font-size:14.5px;color:#3c3e45}
+  .final-note{margin-top:22px;border-left:3px solid var(--brass);padding:4px 0 4px 18px;max-width:800px;color:#3c3e45;font-size:15.5px}
+  .final-note strong{color:var(--ink)}
+  footer{
+    margin-top:44px;border-top:1px solid var(--line);padding-top:18px;
+    display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--muted);
+  }
+
+  @media (max-width:860px){
+    .layers{grid-template-columns:1fr 1fr}
+    .layer:nth-child(3){border-left:0}
+    .layer:nth-child(n+3){border-top:1px solid var(--line)}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px 48px}
+    .brandrow{padding:14px 16px;gap:10px}
+    .brandsub{display:none}
+    .brandname{font-size:16px;letter-spacing:.1em}
+    .demo-chip{font-size:11px;padding:5px 9px}
+    .panel{padding:20px 18px}
+    .who{grid-template-columns:1fr}
+    .credential{padding:20px 18px}
+    .cred-main{gap:16px}
+    .avatar-big{width:82px;height:82px;flex-basis:82px;font-size:30px}
+    .qr-panel{flex-direction:column;text-align:center}
+    .countdown{justify-content:center}
+    .qr-actions{justify-content:center}
+    .layers{grid-template-columns:1fr}
+    .layer + .layer{border-left:0;border-top:1px solid var(--line)}
+    ul.log li{flex-wrap:wrap}
+    ul.log time{flex-basis:auto}
+    ul.log .what{flex-basis:100%}
+    .token-digits{letter-spacing:.1em}
+    .wallet-btns{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ring .bar{transition:none}
+    .token-bar span{transition:none}
+    .photo-frame{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brandrow">
+    <div class="monogram" aria-hidden="true">LR</div>
+    <div>
+      <div class="brandname">LUX RIDES MX</div>
+      <div class="brandsub">Transporte ejecutivo</div>
+    </div>
+    <div class="demo-chip">Demo de prueba</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>La credencial del chofer, <em>a prueba de copias</em>.</h1>
+    <p>Un código fijo se puede fotografiar y prestarse a un compañero. Aquí no: cada quien entra a su credencial con su huella o su PIN, el código cambia cada 20 segundos, el token digital de 6 dígitos cambia cada 30 y cada uno sirve una sola vez.</p>
+    <p>Esta es una demo de prueba para dos teléfonos reales. Los PIN de prueba van escritos en el código de esta página pública; en el sistema final ningún PIN va en el código.</p>
+  </div>
+
+  <!-- ================= ACCESO ================= -->
+  <section class="screen" id="screen-login" aria-label="Acceso a la credencial">
+    <div class="panel">
+      <h2>¿De quién es esta credencial?</h2>
+      <p>Elija su nombre y entre con su PIN o con su huella.</p>
+
+      <div class="who" role="group" aria-label="Elegir credencial">
+        <button type="button" id="who-esteban" aria-pressed="false">
+          <span class="avatar" aria-hidden="true">EG</span>
+          <span>
+            <span class="wname">Esteban Gonzalez Flores</span><br />
+            <span class="wfolio">Folio LUX-EST-001</span>
+          </span>
+        </button>
+        <button type="button" id="who-jesus" aria-pressed="false">
+          <span class="avatar" aria-hidden="true">JG</span>
+          <span>
+            <span class="wname">Jesús González</span><br />
+            <span class="wfolio">Folio LUX-JES-001</span>
+          </span>
+        </button>
+      </div>
+
+      <form id="pin-form" autocomplete="off">
+        <label class="pin-label" for="pin-input">PIN de prueba</label>
+        <div class="pin-row">
+          <input id="pin-input" type="password" inputmode="numeric" pattern="[0-9]*"
+                 maxlength="8" placeholder="····" aria-label="PIN de prueba" />
+          <button type="submit" class="btn" id="btn-pin">Entrar con PIN</button>
+        </div>
+      </form>
+
+      <div class="or">o con su huella</div>
+
+      <div class="huella-row">
+        <button type="button" class="btn btn-brass" id="btn-huella">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2.2-.3 4.2-1 6"/><path d="M9.2 13.2c.1.6.1 1.2 0 2-.2 1.7-.7 3.4-1.5 5"/><path d="M6.3 10.6A6 6 0 0 1 12 6a6 6 0 0 1 6 6c0 1.9-.1 3.7-.4 5.5"/><path d="M5.9 13.9c-.1 2-.5 3.9-1.2 5.7"/><path d="M3.6 9.5A9.5 9.5 0 0 1 12 3.5c2.6 0 5 1.1 6.7 2.9"/></svg>
+          <span id="huella-label">Registrar huella en este teléfono</span>
+        </button>
+        <button type="button" class="link-btn" id="btn-huella-again" hidden>Registrar de nuevo</button>
+      </div>
+      <p class="huella-note" id="huella-note">La primera vez registre su huella en su teléfono; después entrará solo con su dedo. En esta demo la huella se verifica en el propio teléfono, no en un servidor. Si su teléfono no la acepta, entre con su PIN.</p>
+
+      <div class="msg" id="login-msg" aria-live="polite"></div>
+    </div>
+
+    <div class="panel howto">
+      <h2>Cómo probarla entre dos teléfonos</h2>
+      <p>Uno genera el código y el otro lo valida con su cámara. Así de simple:</p>
+      <ol class="steps">
+        <li>En el <strong>primer teléfono</strong>, elija su credencial y entre con su huella o su PIN. Aparece su código, que cambia cada 20 segundos.</li>
+        <li>En el <strong>segundo teléfono</strong>, abra la cámara y escanee el código de la pantalla. Se abre esta misma página ya validando.</li>
+        <li>El segundo teléfono muestra <strong>de quién es</strong> el código y si entró: verde si es válido, rojo si ya se usó o ya venció.</li>
+        <li>Escanee <strong>el mismo código otra vez</strong> y verá el duplicado. Tome una foto del código, espere a que cambie y escanee la foto: saldrá vencido.</li>
+        <li>Sin escanear también se puede: en el segundo teléfono, el coordinador elige de quién es el <strong>token digital de 6 dígitos</strong>, lo teclea y lo valida. Si lo teclea otra vez saldrá duplicado, y si ya rotó, vencido.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= CREDENCIAL ================= -->
+  <section class="screen" id="screen-cred" hidden aria-label="Su credencial">
+    <article class="credential">
+      <div class="cred-top">
+        <span class="cred-brand">LUX RIDES MX</span>
+        <span class="cred-kind">Credencial del chofer</span>
+        <span class="example-stamp">Demo de prueba</span>
+      </div>
+      <div class="cred-main">
+        <div class="avatar-big" id="cred-avatar" aria-hidden="true">EG</div>
+        <div>
+          <div class="cred-name" id="cred-name">—</div>
+          <div class="cred-role">Chofer ejecutivo</div>
+          <div class="cred-folio"><span>Folio</span><span id="cred-folio" style="font-family:var(--mono);font-size:15px;letter-spacing:0;text-transform:none;color:#efe9db">—</span></div>
+        </div>
+      </div>
+
+      <div class="code-zone">
+        <div class="qr-panel">
+          <div class="qr-frame"><canvas id="qr-canvas" width="480" height="480" role="img" aria-label="Código QR vigente de su credencial"></canvas></div>
+          <div class="qr-side">
+            <div class="qr-status">Código vigente</div>
+            <div class="qr-token" id="qr-token">—</div>
+            <p class="qr-note">Que lo escaneen con la cámara del otro teléfono. Sirve una sola vez y cambia solo.</p>
+            <div class="countdown" aria-hidden="true">
+              <svg class="ring" viewBox="0 0 48 48">
+                <circle class="track" cx="24" cy="24" r="19" fill="none" stroke-width="4"/>
+                <circle class="bar" id="ring-bar" cx="24" cy="24" r="19" fill="none" stroke-width="4"
+                  stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0"
+                  transform="rotate(-90 24 24)"/>
+              </svg>
+              <div>
+                <div class="count-num" id="count-num">20</div>
+                <div class="count-lbl">segundos y cambia</div>
+              </div>
+            </div>
+            <div class="qr-actions">
+              <button type="button" class="btn btn-brass" id="btn-photo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+                Simular foto del QR
+              </button>
+              <button type="button" class="btn btn-ghost-light" id="btn-lock">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                Bloquear y salir
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="token-zone" aria-label="Token digital de su credencial">
+        <div class="token-label">Token digital</div>
+        <div class="token-digits" id="token-digits" aria-label="Token digital vigente">··· ···</div>
+        <div class="token-count"><span id="token-count-num">30</span> segundos y cambia</div>
+        <div class="token-bar" aria-hidden="true"><span id="token-bar-fill"></span></div>
+        <p class="token-note">Este token vive solo en el teléfono de usted, el dueño de la credencial: se genera aquí, después de su huella o su PIN. Una foto o captura del token vence en segundos y no se puede recargar ni copiar a otro teléfono.</p>
+      </div>
+    </article>
+
+    <div class="photo-card" id="photo-card" hidden>
+      <div class="photo-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.8"/><path d="M21 15.5 16 10.5 5 19"/></svg>
+        <h3>Foto del código, como la que se prestaría</h3>
+        <time id="photo-time"></time>
+      </div>
+      <figure class="photo-frame">
+        <canvas id="photo-canvas" width="400" height="400" role="img" aria-label="Fotografía simulada del código QR"></canvas>
+        <figcaption id="photo-caption"></figcaption>
+      </figure>
+      <p>Esta es la foto que un compañero intentaría usar. Espere a que el código de su credencial cambie y luego intente validarla: ya no servirá. También puede escanear esta foto con el otro teléfono.</p>
+      <button type="button" class="btn" id="btn-validate-photo">Intentar validar esta foto</button>
+      <div class="msg" id="photo-result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= VALIDACIÓN ================= -->
+  <section class="screen" id="screen-validate" hidden aria-label="Resultado de la validación">
+    <div class="result" aria-live="polite">
+      <div class="result-kicker" id="val-kicker">Validación del código escaneado</div>
+      <div class="avatar-xl" id="val-avatar" aria-hidden="true">?</div>
+      <div class="result-name" id="val-name">—</div>
+      <div class="result-folio" id="val-folio">—</div>
+      <div><span class="status" id="val-status"></span></div>
+      <p class="result-detail" id="val-detail"></p>
+      <div class="result-actions">
+        <button type="button" class="btn" id="btn-to-login">Ir a mi credencial</button>
+        <button type="button" class="btn btn-ghost" id="btn-to-validator">Validar un token digital</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VALIDADOR: TOKEN TECLEADO ================= -->
+  <section class="panel validator-panel" id="validator-panel" aria-label="Validar token digital">
+    <h2>Coordinador: validar token digital</h2>
+    <p>Si no puede escanear el código, pida el token de 6 dígitos que el chofer trae en pantalla, elija de quién es y tecléelo aquí. Sirve una sola vez y vence en segundos.</p>
+
+    <div class="who" role="group" aria-label="Elegir de quién es el token">
+      <button type="button" id="val-who-esteban" aria-pressed="false">
+        <span class="avatar" aria-hidden="true">EG</span>
+        <span>
+          <span class="wname">Esteban Gonzalez Flores</span><br />
+          <span class="wfolio">Folio LUX-EST-001</span>
+        </span>
+      </button>
+      <button type="button" id="val-who-jesus" aria-pressed="false">
+        <span class="avatar" aria-hidden="true">JG</span>
+        <span>
+          <span class="wname">Jesús González</span><br />
+          <span class="wfolio">Folio LUX-JES-001</span>
+        </span>
+      </button>
+    </div>
+
+    <form id="token-form" autocomplete="off">
+      <label class="pin-label" for="token-input">Token de 6 dígitos</label>
+      <div class="pin-row token-row">
+        <input id="token-input" type="text" inputmode="numeric" pattern="[0-9]*"
+               maxlength="6" placeholder="000000" aria-label="Token de 6 dígitos" />
+        <button type="submit" class="btn" id="btn-validate-token">Validar token</button>
+      </div>
+    </form>
+    <div class="msg" id="token-msg" aria-live="polite"></div>
+  </section>
+
+  <!-- ================= GUARDAR EN WALLET ================= -->
+  <section class="panel wallet-panel" aria-label="Guardar en wallet">
+    <h2>Guardar en wallet</h2>
+    <p>Guarde su pase en la wallet de su teléfono y téngalo a la mano junto a sus demás pases. Toque el botón de su credencial y su teléfono le mostrará la opción de añadirlo a Google Wallet o Apple Wallet.</p>
+    <div class="wallet-btns">
+      <a class="btn" href="https://pass.walletwallet.dev/p/a2d6b5d3-7bb3-4dd8-bf15-53c3ae523e27" data-wallet="esteban" target="_blank" rel="noopener">Guardar pase de Esteban Gonzalez Flores</a>
+      <a class="btn" href="https://pass.walletwallet.dev/p/7a51c86c-38fd-496b-972a-d0b261a6bba4" data-wallet="jesus" target="_blank" rel="noopener">Guardar pase de Jesús González</a>
+    </div>
+  </section>
+
+  <!-- ================= BITÁCORA ================= -->
+  <aside class="log-panel" aria-label="Bitácora de este teléfono">
+    <div class="log-head">
+      <h2>Bitácora de este teléfono</h2>
+      <button type="button" id="btn-clear-log">Limpiar</button>
+    </div>
+    <p class="log-sub">Cada código que este teléfono valida queda registrado con su hora, entre o no entre. Los códigos ya usados quedan quemados en este teléfono.</p>
+    <ul class="log" id="log"></ul>
+    <p class="log-empty" id="log-empty">Todavía no hay validaciones en este teléfono.</p>
+  </aside>
+
+  <!-- ================= EXPLICACIÓN ================= -->
+  <div class="explain">
+    <h2>Por qué la foto ya no sirve</h2>
+    <p>Son cuatro candados a la vez. Para prestar su lugar, un chofer tendría que prestar también su dedo, y aun así el código caduca en segundos.</p>
+    <div class="layers">
+      <div class="layer">
+        <div class="num">I</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2.2-.3 4.2-1 6"/><path d="M9.2 13.2c.1.6.1 1.2 0 2-.2 1.7-.7 3.4-1.5 5"/><path d="M6.3 10.6A6 6 0 0 1 12 6a6 6 0 0 1 6 6c0 1.9-.1 3.7-.4 5.5"/><path d="M5.9 13.9c-.1 2-.5 3.9-1.2 5.7"/><path d="M3.6 9.5A9.5 9.5 0 0 1 12 3.5c2.6 0 5 1.1 6.7 2.9"/></svg>
+        <h3>Huella o PIN</h3>
+        <p>La credencial solo se abre para su dueño. Sin su dedo o su PIN, no hay código que mostrar ni que prestar.</p>
+      </div>
+      <div class="layer">
+        <div class="num">II</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 2"/><path d="M9.5 2.5h5"/></svg>
+        <h3>Código que cambia</h3>
+        <p>Cada 20 segundos aparece un código nuevo, firmado y con hora de vencimiento, y el token digital de 6 dígitos cambia cada 30. Una foto queda vencida en menos de lo que tarda en enviarse.</p>
+      </div>
+      <div class="layer">
+        <div class="num">III</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></svg>
+        <h3>Un solo uso</h3>
+        <p>Al validarse, el código se quema en el teléfono que lo escaneó. Si se presenta otra vez, marca duplicado y queda en la bitácora.</p>
+      </div>
+      <div class="layer">
+        <div class="num">IV</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>
+        <h3>Cotejo del dueño</h3>
+        <p>Al escanear, el otro teléfono muestra en grande de quién es el código. El coordinador confirma que la persona de enfrente sea esa.</p>
+      </div>
+    </div>
+    <p class="final-note"><strong>Alcance de esta demo:</strong> es una prueba entre dos teléfonos, sin servidor. La huella se verifica en el propio teléfono, los PIN de prueba van en el código de la página, el token digital se deriva en la propia página a partir de la credencial y su vencimiento, y cada teléfono recuerda los códigos y tokens que ya quemó. En el sistema final la validación y la bitácora viven en el servidor, y ningún PIN va en el código.</p>
+  </div>
+
+  <footer>
+    <span>Lux Rides MX · Transporte ejecutivo</span>
+    <span>Demo de prueba entre dos teléfonos</span>
+  </footer>
+</main>
+
+<script>
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+</script>
+<script>
+(function(){
+  "use strict";
+  var BASE_URL = "https://esteban1092.github.io/demo-lux-rides-credencial-antiduplicado/";
+  var ROTATE_MS = 20000;
+  var TOKEN_MS = 30000;
+  var RING_C = 119.4;
+  /* Llave de firma de la demo. En el sistema final la firma se hace en el servidor. */
+  var DEMO_KEY = "lux-rides-demo-2026";
+
+  var PEOPLE = {
+    esteban: { id:"esteban", name:"Esteban Gonzalez Flores", initials:"EG", folio:"LUX-EST-001", pin:"123" },
+    jesus:   { id:"jesus",   name:"Jesús González",          initials:"JG", folio:"LUX-JES-001", pin:"1234" }
+  };
+
+  var state = {
+    selected: null,
+    current: null,      // persona dentro de su credencial
+    token: null,
+    payload: null,
+    expiresAt: 0,
+    timer: null,
+    photoPayload: null,
+    lastValidated: null,
+    tokenWindow: null,
+    validatorPerson: null
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screenLogin = $("screen-login"), screenCred = $("screen-cred"), screenVal = $("screen-validate");
+  var loginMsg = $("login-msg"), pinInput = $("pin-input");
+  var btnHuella = $("btn-huella"), huellaLabel = $("huella-label"),
+      btnHuellaAgain = $("btn-huella-again"), huellaNote = $("huella-note");
+  var logList = $("log"), logEmpty = $("log-empty");
+
+  /* ---------- Almacenamiento local de este teléfono ---------- */
+  function storeGet(key, fallback){
+    try {
+      var v = window.localStorage.getItem(key);
+      return v === null ? fallback : JSON.parse(v);
+    } catch(e){ return fallback; }
+  }
+  function storeSet(key, value){
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch(e){}
+  }
+  function burnedTokens(){ return storeGet("luxdemo.burned", []); }
+  function burnToken(t){
+    var b = burnedTokens();
+    if (b.indexOf(t) === -1){ b.push(t); storeSet("luxdemo.burned", b.slice(-500)); }
+  }
+  function logEntries(){ return storeGet("luxdemo.log", []); }
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function hora(ts){
+    var d = ts ? new Date(ts) : new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  /* ---------- Firma simple del código ---------- */
+  function sign(chofer, token, vencimiento){
+    var s = chofer + "." + token + "." + vencimiento + "." + DEMO_KEY;
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < s.length; i++){
+      var ch = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    var hex = (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+    return ("0000000000000000" + hex).slice(-12);
+  }
+  function makePayload(person){
+    var token = newToken();
+    var vencimiento = Math.floor((Date.now() + ROTATE_MS) / 1000);
+    var firma = sign(person.id, token, vencimiento);
+    return { token: token, vencimiento: vencimiento,
+             payload: person.id + "." + token + "." + vencimiento + "." + firma };
+  }
+  /* Token digital de 6 dígitos, estilo token bancario.
+     Se deriva de la credencial firmada y su vencimiento: la firma de
+     (chofer, "token-digital", vencimiento de la ventana de 30 segundos),
+     reducida a 6 dígitos. Solo se genera en el teléfono del dueño, ya
+     desbloqueada su credencial; el validador recalcula el token esperado
+     de esa credencial para la ventana vigente con la misma derivación,
+     sin servidor. Una ventana que ya rotó ya no coincide con la vigente. */
+  function deriveToken(personId, windowIndex){
+    var vencimiento = (windowIndex + 1) * (TOKEN_MS / 1000);
+    var firma = sign(personId, "token-digital", vencimiento);
+    var n = parseInt(firma, 16) % 1000000;
+    return ("000000" + n).slice(-6);
+  }
+  function updateTokenDisplay(){
+    if (!state.current) return;
+    var now = Date.now();
+    var w = Math.floor(now / TOKEN_MS);
+    var left = (w + 1) * TOKEN_MS - now;
+    if (state.tokenWindow !== w){
+      state.tokenWindow = w;
+      var d = deriveToken(state.current.id, w);
+      $("token-digits").textContent = d.slice(0, 3) + " " + d.slice(3);
+    }
+    $("token-count-num").textContent = Math.ceil(left / 1000);
+    $("token-bar-fill").style.width = (left / TOKEN_MS * 100).toFixed(1) + "%";
+  }
+
+  function newToken(){
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+    var buf = new Uint8Array(10);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (var i = 0; i < 10; i++) buf[i] = Math.floor(Math.random() * 256);
+    for (var j = 0; j < 10; j++) out += chars[buf[j] % chars.length];
+    return out;
+  }
+
+  function drawQR(canvas, text){
+    var qr = qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    var count = qr.getModuleCount(), quiet = 2, total = count + quiet * 2;
+    var size = canvas.width, cell = size / total;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#14161b";
+    for (var r = 0; r < count; r++)
+      for (var c = 0; c < count; c++)
+        if (qr.isDark(r, c))
+          ctx.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell),
+                       Math.ceil(cell), Math.ceil(cell));
+  }
+
+  /* ---------- Pantallas ---------- */
+  function show(screen){
+    screenLogin.hidden = screen !== "login";
+    screenCred.hidden = screen !== "cred";
+    screenVal.hidden = screen !== "validate";
+  }
+  function say(el, kind, text){
+    el.className = "msg show " + kind;
+    el.innerHTML = text;
+  }
+  function clearSay(el){ el.className = "msg"; el.innerHTML = ""; }
+
+  /* ---------- Selección y huella ---------- */
+  function huellaKey(id){ return "luxdemo.cred." + id; }
+  function huellaRegistered(id){ return !!storeGet(huellaKey(id), null); }
+  var webauthnOK = !!(window.PublicKeyCredential && navigator.credentials &&
+                      navigator.credentials.create && navigator.credentials.get);
+
+  function refreshHuellaUI(){
+    if (!webauthnOK){
+      btnHuella.disabled = true;
+      huellaLabel.textContent = "Huella no disponible en este teléfono";
+      btnHuellaAgain.hidden = true;
+      huellaNote.textContent = "Este teléfono o navegador no acepta la huella en la página. Entre con su PIN, que queda como respaldo.";
+      return;
+    }
+    btnHuella.disabled = false;
+    if (state.selected && huellaRegistered(state.selected)){
+      huellaLabel.textContent = "Entrar con huella";
+      btnHuellaAgain.hidden = false;
+      huellaNote.textContent = "Su huella ya está registrada en este teléfono para esta credencial. Toque el botón y ponga su dedo. La verificación es local, en su teléfono.";
+    } else {
+      huellaLabel.textContent = "Registrar huella en este teléfono";
+      btnHuellaAgain.hidden = true;
+      huellaNote.textContent = "La primera vez registre su huella en su teléfono; después entrará solo con su dedo. En esta demo la huella se verifica en el propio teléfono, no en un servidor. Si su teléfono no la acepta, entre con su PIN.";
+    }
+  }
+
+  function select(id){
+    state.selected = id;
+    $("who-esteban").setAttribute("aria-pressed", id === "esteban" ? "true" : "false");
+    $("who-jesus").setAttribute("aria-pressed", id === "jesus" ? "true" : "false");
+    clearSay(loginMsg);
+    refreshHuellaUI();
+  }
+  $("who-esteban").addEventListener("click", function(){ select("esteban"); });
+  $("who-jesus").addEventListener("click", function(){ select("jesus"); });
+
+  function requireSelected(){
+    if (state.selected) return PEOPLE[state.selected];
+    say(loginMsg, "bad", "Primero elija de quién es la credencial: toque su nombre.");
+    return null;
+  }
+
+  $("pin-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var person = requireSelected();
+    if (!person) return;
+    if (pinInput.value.trim() === person.pin){
+      pinInput.value = "";
+      enter(person);
+    } else {
+      say(loginMsg, "bad", "PIN incorrecto. No se abrió la credencial de " + person.name + ". Revíselo e inténtelo de nuevo.");
+      pinInput.select();
+    }
+  });
+
+  function b64url(buf){
+    var bytes = new Uint8Array(buf), s = "";
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unb64url(str){
+    var s = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  function challenge(){
+    var buf = new Uint8Array(32);
+    crypto.getRandomValues(buf);
+    return buf;
+  }
+  function huellaError(err, accion){
+    var detalle = (err && err.name) ? " (" + err.name + ")" : "";
+    say(loginMsg, "bad", "No se pudo " + accion + " con la huella" + detalle +
+      ". Puede ser que el teléfono no la tenga activada o que se haya cancelado. Entre con su PIN, que queda como respaldo.");
+  }
+
+  function registerHuella(person){
+    btnHuella.disabled = true;
+    huellaLabel.textContent = "Ponga su dedo…";
+    var userId = new TextEncoder().encode("luxdemo-" + person.id);
+    navigator.credentials.create({
+      publicKey: {
+        challenge: challenge(),
+        rp: { name: "Lux Rides MX" },
+        user: { id: userId, name: person.id, displayName: person.name },
+        pubKeyCredParams: [
+          { type: "public-key", alg: -7 },
+          { type: "public-key", alg: -257 }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          userVerification: "required",
+          residentKey: "preferred"
+        },
+        timeout: 60000,
+        attestation: "none"
+      }
+    }).then(function(cred){
+      storeSet(huellaKey(person.id), b64url(cred.rawId));
+      refreshHuellaUI();
+      say(loginMsg, "ok", "Huella registrada en este teléfono para " + person.name +
+        ". Ahora toque «Entrar con huella» y ponga su dedo para abrir su credencial.");
+    }).catch(function(err){
+      refreshHuellaUI();
+      huellaError(err, "registrar la huella");
+    });
+  }
+
+  function enterWithHuella(person){
+    var credId = storeGet(huellaKey(person.id), null);
+    if (!credId){ registerHuella(person); return; }
+    btnHuella.disabled = true;
+    huellaLabel.textContent = "Ponga su dedo…";
+    navigator.credentials.get({
+      publicKey: {
+        challenge: challenge(),
+        allowCredentials: [{ type: "public-key", id: unb64url(credId) }],
+        userVerification: "required",
+        timeout: 60000
+      }
+    }).then(function(){
+      refreshHuellaUI();
+      enter(person);
+    }).catch(function(err){
+      refreshHuellaUI();
+      huellaError(err, "entrar");
+    });
+  }
+
+  btnHuella.addEventListener("click", function(){
+    var person = requireSelected();
+    if (!person || !webauthnOK) return;
+    clearSay(loginMsg);
+    if (huellaRegistered(person.id)) enterWithHuella(person);
+    else registerHuella(person);
+  });
+  btnHuellaAgain.addEventListener("click", function(){
+    var person = requireSelected();
+    if (!person || !webauthnOK) return;
+    clearSay(loginMsg);
+    registerHuella(person);
+  });
+
+  /* ---------- Credencial y rotación ---------- */
+  function rotate(){
+    var made = makePayload(state.current);
+    state.token = made.token;
+    state.payload = made.payload;
+    state.expiresAt = made.vencimiento * 1000;
+    drawQR($("qr-canvas"), BASE_URL + "#v=" + made.payload);
+    $("qr-token").textContent = made.token;
+    tick();
+  }
+  function tick(){
+    if (!state.current) return;
+    var left = state.expiresAt - Date.now();
+    if (left <= 0){ rotate(); return; }
+    $("count-num").textContent = Math.ceil(left / 1000);
+    $("ring-bar").style.strokeDashoffset = (RING_C * (1 - left / ROTATE_MS)).toFixed(1);
+    updateTokenDisplay();
+  }
+  function enter(person){
+    state.current = person;
+    clearSay(loginMsg);
+    $("cred-avatar").textContent = person.initials;
+    $("cred-name").textContent = person.name;
+    $("cred-folio").textContent = person.folio;
+    $("photo-card").hidden = true;
+    state.photoPayload = null;
+    show("cred");
+    state.tokenWindow = null;
+    rotate();
+    updateTokenDisplay();
+    if (state.timer) clearInterval(state.timer);
+    state.timer = setInterval(tick, 100);
+    window.scrollTo(0, 0);
+  }
+  function exitCred(){
+    state.current = null;
+    state.token = null;
+    state.payload = null;
+    state.tokenWindow = null;
+    $("token-digits").textContent = "··· ···";
+    $("token-count-num").textContent = "30";
+    $("token-bar-fill").style.width = "100%";
+    if (state.timer){ clearInterval(state.timer); state.timer = null; }
+    show("login");
+    refreshHuellaUI();
+    window.scrollTo(0, 0);
+  }
+  $("btn-lock").addEventListener("click", exitCred);
+
+  /* ---------- Foto simulada ---------- */
+  $("btn-photo").addEventListener("click", function(){
+    if (!state.current || !state.payload) return;
+    state.photoPayload = state.payload;
+    drawQR($("photo-canvas"), BASE_URL + "#v=" + state.photoPayload);
+    $("photo-time").textContent = hora();
+    $("photo-caption").textContent = "Código " + state.token;
+    clearSay($("photo-result"));
+    $("photo-card").hidden = false;
+    $("photo-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  $("btn-validate-photo").addEventListener("click", function(){
+    if (!state.photoPayload) return;
+    var r = validate(state.photoPayload, "Intento con la foto del código");
+    say($("photo-result"), r.ok ? "ok" : "bad",
+        "<strong>" + r.label + ".</strong> " + r.detail);
+  });
+
+  /* ---------- Validación ---------- */
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+  var ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4z" stroke-linejoin="round"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>';
+
+  function addLog(ok, label, what){
+    var entries = logEntries();
+    entries.unshift({ ts: Date.now(), ok: ok, label: label, what: what });
+    storeSet("luxdemo.log", entries.slice(0, 50));
+    renderLog();
+  }
+  function renderLog(){
+    var entries = logEntries();
+    logList.innerHTML = "";
+    logEmpty.style.display = entries.length ? "none" : "";
+    entries.forEach(function(e){
+      var li = document.createElement("li");
+      var t = document.createElement("time"); t.textContent = hora(e.ts);
+      var chip = document.createElement("span");
+      chip.className = "chip " + (e.ok ? "ok" : "bad"); chip.textContent = e.label;
+      var w = document.createElement("span");
+      w.className = "what"; w.innerHTML = e.what;
+      li.appendChild(t); li.appendChild(chip); li.appendChild(w);
+      logList.appendChild(li);
+    });
+  }
+  $("btn-clear-log").addEventListener("click", function(){
+    storeSet("luxdemo.log", []);
+    renderLog();
+  });
+
+  /* Lógica exacta, en este teléfono validador:
+     - firma que no coincide            -> NO VÁLIDO
+     - token ya quemado aquí            -> DUPLICADO
+     - vencimiento ya pasó              -> CÓDIGO VENCIDO
+     - vigente y sin usar               -> UTILIZADO (se quema) */
+  function validate(payload, origen){
+    var parts = String(payload || "").split(".");
+    var person = PEOPLE[parts[0]] || null;
+    var token = parts[1] || "";
+    var vencimiento = parseInt(parts[2], 10);
+    var firma = parts[3] || "";
+    var quien = person ? person.name : "chofer desconocido";
+    var ref = ' · código <span class="mono">' + token + "</span>";
+    var result;
+
+    if (!person || parts.length !== 4 || !token || !vencimiento ||
+        firma !== sign(parts[0], token, vencimiento)){
+      result = { ok:false, label:"NO VÁLIDO",
+        detail:"La firma del código no coincide. Ese código no salió de una credencial de Lux Rides o fue alterado." };
+    } else if (burnedTokens().indexOf(token) !== -1){
+      result = { ok:false, label:"DUPLICADO",
+        detail:"Alerta: este código de " + quien + " ya se había validado en este teléfono. Cada código sirve una sola vez." };
+    } else if (Date.now() > vencimiento * 1000){
+      result = { ok:false, label:"CÓDIGO VENCIDO",
+        detail:"Ese código ya venció. Una foto o una captura vieja no sirve: el chofer debe presentar el código que trae en pantalla ahora." };
+    } else {
+      burnToken(token);
+      result = { ok:true, label:"UTILIZADO",
+        detail:"Código válido de " + quien + ", ya quemado en este teléfono. Confirme que la persona de enfrente sea el dueño de la credencial." };
+    }
+    addLog(result.ok, result.label, origen + " — " + quien + ref + ".");
+    result.person = person;
+    return result;
+  }
+
+  /* Token tecleado por el coordinador, en este teléfono validador:
+     - no coincide con ninguna ventana reciente -> NO VÁLIDO
+     - ya quemado aquí                          -> DUPLICADO
+     - coincide con una ventana ya rotada       -> CÓDIGO VENCIDO
+     - ventana vigente y sin usar               -> UTILIZADO (se quema) */
+  function validateToken(person, digits){
+    var w = Math.floor(Date.now() / TOKEN_MS);
+    var quien = person.name;
+    var ref = ' · token <span class="mono">' + digits + "</span>";
+    var matched = null;
+    if (digits === deriveToken(person.id, w)) matched = w;
+    else for (var i = 1; i <= 240; i++){
+      if (digits === deriveToken(person.id, w - i)){ matched = w - i; break; }
+    }
+    var result;
+    if (matched === null){
+      result = { ok:false, label:"NO VÁLIDO",
+        detail:"Ese token no coincide con el que trae en pantalla " + quien + ". Pida que le muestre su credencial desbloqueada y teclee el token vigente." };
+    } else {
+      var burnKey = "tok:" + person.id + ":" + matched + ":" + digits;
+      if (burnedTokens().indexOf(burnKey) !== -1){
+        result = { ok:false, label:"DUPLICADO",
+          detail:"Alerta: ese token de " + quien + " ya se había validado en este teléfono. Cada token sirve una sola vez." };
+      } else if (matched < w){
+        result = { ok:false, label:"CÓDIGO VENCIDO",
+          detail:"Ese token ya rotó. Una foto o una captura del token vence en segundos: el chofer debe presentar el token que trae en pantalla ahora." };
+      } else {
+        burnToken(burnKey);
+        result = { ok:true, label:"UTILIZADO",
+          detail:"Token válido de " + quien + ", ya quemado en este teléfono. Confirme que la persona de enfrente sea el dueño de la credencial." };
+      }
+    }
+    addLog(result.ok, result.label, "Token tecleado por el coordinador — " + quien + ref + ".");
+    result.person = person;
+    return result;
+  }
+
+  function showValidationResult(r, kicker){
+    var person = r.person;
+    $("val-kicker").textContent = kicker;
+    $("val-avatar").textContent = person ? person.initials : "?";
+    $("val-name").textContent = person ? person.name : "Código no reconocido";
+    $("val-folio").textContent = person ? ("Folio " + person.folio) : "Sin folio";
+    var status = $("val-status");
+    status.className = "status " + (r.ok ? "ok" : "bad");
+    status.innerHTML = (r.ok ? ICON_OK : ICON_BAD) + r.label;
+    $("val-detail").textContent = r.detail;
+    show("validate");
+    window.scrollTo(0, 0);
+  }
+  function showValidation(payload){
+    showValidationResult(validate(payload, "Escaneo con la cámara"),
+                         "Validación del código escaneado");
+  }
+
+  $("btn-to-login").addEventListener("click", function(){
+    state.lastValidated = null;
+    if (window.history && history.replaceState)
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    show("login");
+    refreshHuellaUI();
+    window.scrollTo(0, 0);
+  });
+
+  /* ---------- Panel del coordinador: token tecleado ---------- */
+  var tokenInput = $("token-input"), tokenMsg = $("token-msg");
+  function selectValidator(id){
+    state.validatorPerson = id;
+    $("val-who-esteban").setAttribute("aria-pressed", id === "esteban" ? "true" : "false");
+    $("val-who-jesus").setAttribute("aria-pressed", id === "jesus" ? "true" : "false");
+    clearSay(tokenMsg);
+  }
+  $("val-who-esteban").addEventListener("click", function(){ selectValidator("esteban"); });
+  $("val-who-jesus").addEventListener("click", function(){ selectValidator("jesus"); });
+  tokenInput.addEventListener("input", function(){
+    tokenInput.value = tokenInput.value.replace(/[^0-9]/g, "").slice(0, 6);
+  });
+  $("token-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (!state.validatorPerson){
+      say(tokenMsg, "bad", "Primero elija de quién es el token: toque el nombre del chofer.");
+      return;
+    }
+    var digits = tokenInput.value.replace(/[^0-9]/g, "");
+    if (digits.length !== 6){
+      say(tokenMsg, "bad", "Teclee los 6 dígitos del token que el chofer trae en pantalla.");
+      tokenInput.focus();
+      return;
+    }
+    clearSay(tokenMsg);
+    var r = validateToken(PEOPLE[state.validatorPerson], digits);
+    showValidationResult(r, "Validación del token digital");
+  });
+  $("btn-to-validator").addEventListener("click", function(){
+    $("validator-panel").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  function checkHash(){
+    var m = /(?:^#|&)v=([A-Za-z0-9.\-]+)/.exec(window.location.hash || "");
+    if (!m) return false;
+    if (state.lastValidated === m[1]) return true;
+    state.lastValidated = m[1];
+    if (state.timer){ clearInterval(state.timer); state.timer = null; }
+    state.current = null;
+    showValidation(m[1]);
+    return true;
+  }
+  window.addEventListener("hashchange", checkHash);
+
+  renderLog();
+  refreshHuellaUI();
+  if (!checkHash()) show("login");
+})();
+</script>
+</body>
+</html>
