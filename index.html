@@ -25,7 +25,10 @@
     --r-lg:28px; --r-md:20px;
     --shadow:0 24px 60px rgba(0,0,0,.38),0 4px 16px rgba(0,0,0,.25);
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  ::selection{background:rgba(211,181,120,.45);color:var(--ivory)}
+  body{-webkit-user-select:none;user-select:none}
+  input,textarea,select{-webkit-user-select:text;user-select:text;accent-color:var(--bronze)}
   [hidden]{display:none !important}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
   body{
