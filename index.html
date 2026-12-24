@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-<title>Escáner de tablet — Rol de choferes · Lux Rides MX</title>
+<title>Escáner de tablet — Rol de choferes · Camino Real</title>
 <style>
   :root{
     --bottle:#0a2721; --bottle-2:#0e332b; --bottle-3:#14503f;
@@ -374,6 +374,15 @@
     button{transition:none}
     html{scroll-behavior:auto}
   }
+
+  .assigned-panel{padding:22px 16px;border-radius:26px;margin-top:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+  .assigned-panel h2{margin:0 0 6px}
+  ul.assigned{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+  ul.assigned li{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+  ul.assigned .svc{font-weight:700;font-size:1.05rem}
+  ul.assigned .meta{opacity:.85;font-size:.92rem}
+  ul.assigned .driver{font-weight:800;color:#e8c87a}
+  .assigned-empty{opacity:.85}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#06231c">
@@ -382,9 +391,9 @@
 
 <header>
   <div class="brandrow">
-    <div class="monogram" aria-hidden="true">LR</div>
+    <div class="monogram" aria-hidden="true">CR</div>
     <div>
-      <div class="brandname">LUX RIDES MX</div>
+      <div class="brandname">CAMINO REAL</div>
       <div class="brandsub">Transporte ejecutivo</div>
     </div>
     <div class="mode-chip">Escáner de tablet</div>
@@ -511,8 +520,16 @@
     <p class="log-empty" id="log-empty">Todavía no hay escaneos registrados hoy en el servidor.</p>
   </aside>
 
+  <!-- ================= SERVICIOS ASIGNADOS (conserjería y coordinador) ================= -->
+  <aside class="assigned-panel hide-in-result" aria-label="Servicios asignados">
+    <h2>Servicios asignados</h2>
+    <p class="log-sub">Servicios de conserjería y del coordinador ya asignados hoy, con el chofer elegido. Se refresca solo.</p>
+    <ul class="assigned" id="assigned-list"></ul>
+    <p class="assigned-empty" id="assigned-empty">Todavía no hay servicios asignados de conserjería o coordinador hoy.</p>
+  </aside>
+
   <footer class="hide-in-result">
-    <span>Lux Rides MX · Transporte ejecutivo</span>
+    <span>Camino Real · Transporte ejecutivo</span>
     <span>Escáner de tablet: el rol, la bitácora y el bloqueo de duplicados son los del servidor</span>
   </footer>
 </main>
@@ -799,7 +816,7 @@
         ". El servidor bloquea el segundo registro; si la cara de enfrente no es la de la foto, no lo deje pasar.";
     if (estado === "CÓDIGO VENCIDO")
       return "Ese código ya venció en el servidor: el QR dinámico cambia cada 20 segundos. Una foto o una captura vieja no sirve; pida el código que trae en pantalla ahora.";
-    return "El servidor no reconoce ese código como código de un chofer de Lux Rides, o fue alterado. No se registró a nadie.";
+    return "El servidor no reconoce ese código como código de un chofer de Camino Real, o fue alterado. No se registró a nadie.";
   }
   function verifyCode(code, kicker){
     api("/verificar_codigo", { p_codigo: code }).then(function(data){
@@ -1205,6 +1222,25 @@
     }).catch(function(){});
   }
 
+
+  function escHtml(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function renderAssigned(servicios){
+    var list=$("assigned-list"), empty=$("assigned-empty");
+    if(!list) return;
+    var items=(servicios||[]).filter(function(x){
+      return x && x.chofer_nombre && x.origen!=="cliente" && ["asignado","aceptado","en_curso"].indexOf(x.estado)>=0;
+    });
+    list.innerHTML=items.map(function(x){
+      var nombre=x.destino||x.pasajero||x.folio||"Servicio";
+      var hora=x.creado?new Date(x.creado).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}):"";
+      return "<li><div><div class=\"svc\">"+escHtml(nombre)+"</div><div class=\"meta\">"+escHtml([x.folio,x.pasajero,hora,x.estado].filter(Boolean).join(" · "))+"</div></div><div class=\"driver\">"+escHtml(x.chofer_nombre)+(x.chofer_folio?" · "+escHtml(x.chofer_folio):"")+"</div></li>";
+    }).join("");
+    if(empty) empty.hidden=items.length>0;
+  }
+  function fetchAssigned(){
+    return api("/plataforma_estado",{}).then(function(d){renderAssigned(d.servicios||[]);return true;}).catch(function(){return false;});
+  }
+
   var refreshing = false;
   function refreshServerLists(){
     if (refreshing) return;
@@ -1213,13 +1249,14 @@
     function finish(ok){
       done++;
       if (ok !== null) setServerStatus(ok);
-      if (done >= 2) refreshing = false;
+      if (done >= 3) refreshing = false;
     }
     api("/rol_hoy", {}).then(function(data){
       renderRol(Array.isArray(data) ? data : (data.rol || []));
       finish(true);
     }).catch(function(){ finish(false); });
     fetchLog().then(finish);
+    fetchAssigned().then(function(){ finish(null); });
   }
   setInterval(refreshServerLists, REFRESH_MS);
 
